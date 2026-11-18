@@ -62,6 +62,7 @@
     ./modules/apps/chromium.nix
     ./modules/apps/cli.nix
     ./modules/apps/dev.nix
+    ./modules/apps/dolphin.nix
     ./modules/apps/editor.nix
     ./modules/apps/firefox.nix
     ./modules/apps/flatpak.nix
