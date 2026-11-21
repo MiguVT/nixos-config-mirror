@@ -2,10 +2,10 @@
 
 let
   pname = "aurora";
-  version = "2.3.2";
+  version = "2.3.3";
   src = pkgs.fetchurl {
     url = "https://github.com/Daturaxoxo/Aurora/releases/download/v${version}/Aurora-x86_64.AppImage";
-    hash = "sha256-nHCesdTnNirwLx+XdyMhbgeb6LCuFRnDg2hdTQQYCVI=";
+    hash = "sha256-nW0JBCEDWD5o4KF9t6tNGJyeqGP185HrATSDHM2200Q=";
   };
   # Unpacked AppImage, used to pull out the desktop entry and icons.
   contents = pkgs.appimageTools.extract { inherit pname version src; };
