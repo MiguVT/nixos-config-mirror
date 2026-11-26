@@ -61,6 +61,17 @@
     mocktail.url = "github:komaruworld/mocktail";
 
     yapfast.url = "github:yapfast/yapfast";
+
+    # Temporary Sone pin for upstream UI rendering fixes not yet in nixpkgs.
+    sone = {
+      url = "github:lullabyX/sone/8ea067dc65ada8f8b4a361bddcacd733d2b59b9d";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    spout2pw = {
+      url = "git+https://github.com/tasokait/spout2pw.git?rev=a9e4fce86b6d8790f6c35a9f2a64c3702f278647&submodules=1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

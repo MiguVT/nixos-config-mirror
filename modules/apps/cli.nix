@@ -5,6 +5,7 @@
     tree
     wget
     curl
+    aria2
     openssl
     btop
     ripgrep
@@ -15,6 +16,7 @@
     distrobox
     bubblewrap
     mullvad-vpn
+    ookla-speedtest
   ];
 
   environment.sessionVariables = {

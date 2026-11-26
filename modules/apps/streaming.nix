@@ -1,5 +1,18 @@
-{ pkgs, ... }:
+{
+  inputs,
+  pkgs,
+  ...
+}:
 
+let
+  marmalade = pkgs.callPackage ../../pkgs/marmalade.nix { };
+  marmaladeDesktopItem = pkgs.makeDesktopItem {
+    name = "marmalade";
+    desktopName = "Marmalade";
+    exec = "marmalade";
+    categories = [ "AudioVideo" ];
+  };
+in
 {
   programs.obs-studio = {
     enable = true;
@@ -14,6 +27,7 @@
       obs-backgroundremoval
       obs-vkcapture
       obs-gstreamer
+      (pkgs.callPackage ../../pkgs/obs-pwvideo.nix { })
     ];
   };
 
@@ -22,7 +36,12 @@
     ffmpeg
   ];
 
-  home-manager.users.miguvt.home.packages = [ pkgs.losslesscut ];
+  home-manager.users.miguvt.home.packages = [
+    pkgs.losslesscut
+    inputs.spout2pw.packages.${pkgs.stdenv.hostPlatform.system}.spout2pw
+    marmalade
+    marmaladeDesktopItem
+  ];
 
   # Grant the logged-in desktop user access to Elgato Stream Deck (USB + HID)
   services.udev.extraRules = ''

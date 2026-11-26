@@ -27,11 +27,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794432965,
-        "narHash": "sha256-SRsKD0ThBy84K2O4wXMXCKVajV+BFwzqd/tjzyHUMa0=",
+        "lastModified": 1795304575,
+        "narHash": "sha256-NNcEINnHLuasvioC7V44FkY1lvU6Arkp1LBN7PUZfUM=",
         "ref": "refs/heads/main",
-        "rev": "a58925de2446863370a44ef230609a9d0624ec25",
-        "revCount": 46,
+        "rev": "76db096beca126163966999087a48cd179626de6",
+        "revCount": 47,
         "type": "git",
         "url": "https://git.miguvt.com/MiguVT/Briar"
       },
@@ -160,6 +160,27 @@
         "type": "github"
       }
     },
+    "flakelight": {
+      "inputs": {
+        "nixpkgs": [
+          "spout2pw",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1793655203,
+        "narHash": "sha256-l9BPhrLbLViSLhhr8YID9hW3x3Bl4XN93GZ/mF//hcA=",
+        "owner": "nix-community",
+        "repo": "flakelight",
+        "rev": "f571e9a8243807e35d6fd53f4f5b877c331a2434",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "flakelight",
+        "type": "github"
+      }
+    },
     "freesmlauncher": {
       "inputs": {
         "libnbtplusplus": "libnbtplusplus",
@@ -188,11 +209,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794963576,
-        "narHash": "sha256-+CPrP74GDJ63f7bgEFC9Av4hbxc7K9WUNv1ZVRifRe8=",
+        "lastModified": 1795268568,
+        "narHash": "sha256-1RJm4DEu7YHJv94sjSY7sjqT+kHx/AUwmtUN4dtFBUo=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "2b13c9cb3aa20653e6f8ee0b7f8331a53ea9b0a9",
+        "rev": "6857c7f7c338ad181729c52071386b0d3afa24bc",
         "type": "github"
       },
       "original": {
@@ -245,11 +266,11 @@
       },
       "locked": {
         "dir": "packages/nix",
-        "lastModified": 1794710897,
-        "narHash": "sha256-WZVbAUAyHuzop86IGGfcsqctVtjHLPhBnDAPt/+BfEM=",
+        "lastModified": 1795299394,
+        "narHash": "sha256-BPZeT1hnHARhoEQwkUjW6WCUC4c7A7tE3Zrh9z76EeQ=",
         "owner": "SteamClientHomebrew",
         "repo": "Millennium",
-        "rev": "ca8976dcd2822d9e4363b38bf5038bd5b1687260",
+        "rev": "3b3702aa4838a22dbf7277dbd535d40499f26e4a",
         "type": "github"
       },
       "original": {
@@ -391,11 +412,11 @@
     },
     "nixpkgs-stable": {
       "locked": {
-        "lastModified": 1795137884,
-        "narHash": "sha256-iKXCN36qYfBni+3nH4vAd98/kshoIsPB2S9mYWhma30=",
+        "lastModified": 1795258312,
+        "narHash": "sha256-IEuDsf80ubivfpidbRsIm30HVo7PZIdZt1stRsbaY4Y=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "ab5c18fdedfc8f9bbc9d773f10a540790e2787a7",
+        "rev": "94c3211b0ee8ba969a3f12eb4aff8ba0f72971dd",
         "type": "github"
       },
       "original": {
@@ -475,11 +496,11 @@
     },
     "nixpkgs_5": {
       "locked": {
-        "lastModified": 1795085501,
-        "narHash": "sha256-S5keGWzaKpuXo9MNoIC2FfTIuTyTnx8P4NhYJMEsTLI=",
+        "lastModified": 1795234589,
+        "narHash": "sha256-f/VVvxf5RsQgWVhUtefoca5ktVg0DA2bnkMOcmSnozo=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "0bb8272318b4ca41bf0edc6224df3e3e3046b70d",
+        "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
         "type": "github"
       },
       "original": {
@@ -604,7 +625,9 @@
         "nixpkgs": "nixpkgs_5",
         "nixpkgs-stable": "nixpkgs-stable",
         "nixpkgs-xr": "nixpkgs-xr",
+        "sone": "sone",
         "sops-nix": "sops-nix",
+        "spout2pw": "spout2pw",
         "vicinae": "vicinae",
         "vicinae-extensions": "vicinae-extensions",
         "yapfast": "yapfast"
@@ -652,6 +675,27 @@
         "type": "github"
       }
     },
+    "sone": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794143566,
+        "narHash": "sha256-rVKPQn3OvN8soEvXYZGEpbGM/HvpUHPGZZxS8eVG0Ew=",
+        "owner": "lullabyX",
+        "repo": "sone",
+        "rev": "8ea067dc65ada8f8b4a361bddcacd733d2b59b9d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "lullabyX",
+        "repo": "sone",
+        "rev": "8ea067dc65ada8f8b4a361bddcacd733d2b59b9d",
+        "type": "github"
+      }
+    },
     "sops-nix": {
       "inputs": {
         "nixpkgs": [
@@ -693,6 +737,75 @@
         "repo": "soulver-cpp",
         "type": "github"
       }
+    },
+    "spout2pw": {
+      "inputs": {
+        "flakelight": "flakelight",
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "subprojects-libfunnel": "subprojects-libfunnel",
+        "subprojects-pipewire-static": "subprojects-pipewire-static",
+        "subprojects-spoutdxtoc": "subprojects-spoutdxtoc"
+      },
+      "locked": {
+        "lastModified": 1793812374,
+        "narHash": "sha256-jgKvH8yLoib897n7epzzCBcNLenVaQOwY7Fn5X1hz9U=",
+        "ref": "refs/heads/main",
+        "rev": "a9e4fce86b6d8790f6c35a9f2a64c3702f278647",
+        "revCount": 136,
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/tasokait/spout2pw.git"
+      },
+      "original": {
+        "rev": "a9e4fce86b6d8790f6c35a9f2a64c3702f278647",
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/tasokait/spout2pw.git"
+      }
+    },
+    "subprojects-libfunnel": {
+      "flake": false,
+      "locked": {
+        "path": "subprojects/libfunnel",
+        "type": "path"
+      },
+      "original": {
+        "path": "subprojects/libfunnel",
+        "type": "path"
+      },
+      "parent": [
+        "spout2pw"
+      ]
+    },
+    "subprojects-pipewire-static": {
+      "flake": false,
+      "locked": {
+        "path": "subprojects/pipewire-static",
+        "type": "path"
+      },
+      "original": {
+        "path": "subprojects/pipewire-static",
+        "type": "path"
+      },
+      "parent": [
+        "spout2pw"
+      ]
+    },
+    "subprojects-spoutdxtoc": {
+      "flake": false,
+      "locked": {
+        "path": "subprojects/spoutdxtoc",
+        "type": "path"
+      },
+      "original": {
+        "path": "subprojects/spoutdxtoc",
+        "type": "path"
+      },
+      "parent": [
+        "spout2pw"
+      ]
     },
     "systems": {
       "locked": {

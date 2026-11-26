@@ -108,10 +108,12 @@
       "cuda_nvcc"
       "libnvvm"
       "cuda_crt"
+      "ookla-speedtest"
       "libcublas"
       "cuda_nvrtc"
       "hytale-launcher"
       "rpcs3"
+      "libsciter"
     ];
 
   networking.hostName = "nixos";
