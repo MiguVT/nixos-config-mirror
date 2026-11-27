@@ -16,6 +16,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    impeccable = {
+      url = "github:pbakaus/impeccable/skill-v4.11.1";
+      flake = false;
+    };
+
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
 
     # Desktop shell

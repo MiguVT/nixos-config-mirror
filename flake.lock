@@ -242,6 +242,23 @@
         "type": "github"
       }
     },
+    "impeccable": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795656235,
+        "narHash": "sha256-E8WX7pDygLZ7IOJ/4iargSxQP0UMR886xv4ghTBSVyM=",
+        "owner": "pbakaus",
+        "repo": "impeccable",
+        "rev": "2fc5e1459efbbf06d92c7306517c286bf12490cf",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pbakaus",
+        "ref": "skill-v4.11.1",
+        "repo": "impeccable",
+        "type": "github"
+      }
+    },
     "libnbtplusplus": {
       "flake": false,
       "locked": {
@@ -619,6 +636,7 @@
         "freesmlauncher": "freesmlauncher",
         "home-manager": "home-manager",
         "hytale-launcher-flake": "hytale-launcher-flake",
+        "impeccable": "impeccable",
         "millennium": "millennium",
         "mocktail": "mocktail",
         "nix-flatpak": "nix-flatpak",

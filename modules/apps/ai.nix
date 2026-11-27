@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  pkgs,
+  inputs,
+  ...
+}:
 let
   # Shared between the session environment and the systemd service, which does
   # not inherit `environment.sessionVariables`.
@@ -42,6 +47,22 @@ let
     installPhase = ''
       mkdir -p $out/lib/thunderbird-mcp
       cp mcp-bridge.cjs package.json $out/lib/thunderbird-mcp/
+    '';
+  };
+
+  # Match the engine version and Linux x86_64 checksum shipped with the
+  # pinned official OpenCode skill. The launcher uses this immutable binary
+  # rather than downloading into ~/.impeccable at first invocation.
+  impeccableEngine = pkgs.stdenvNoCC.mkDerivation {
+    pname = "impeccable-engine";
+    version = "0.1.31";
+    src = pkgs.fetchurl {
+      url = "https://github.com/pbakaus/impeccable/releases/download/engine-v0.1.31/impeccable-linux-x64";
+      hash = "sha256-AcZChisOUFJ3u4gQsadKrMQrKzjrJLxpvAvPMkCJvnc=";
+    };
+    dontUnpack = true;
+    installPhase = ''
+      install -Dm755 "$src" "$out/bin/impeccable"
     '';
   };
 in
@@ -106,6 +127,14 @@ in
   };
 
   home-manager.users.miguvt = {
+    # Official OpenCode integration, kept in the upstream directory layout
+    # so its references and scripts resolve relative to SKILL.md.
+    xdg.configFile."opencode/skills/impeccable".source =
+      "${inputs.impeccable}/.opencode/skills/impeccable";
+    xdg.configFile."opencode/commands/impeccable.md".source =
+      "${inputs.impeccable}/.opencode/commands/impeccable.md";
+    home.sessionVariables.IMPECCABLE_BIN = "${impeccableEngine}/bin/impeccable";
+
     xdg.configFile."opencode/opencode.json" = {
       source = (pkgs.formats.json { }).generate "opencode.json" {
         "$schema" = "https://opencode.ai/config.json";
