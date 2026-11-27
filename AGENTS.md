@@ -66,6 +66,18 @@
 
 ## Evidence and workflow
 
+- OpenCode uses the project-local `orchestrator` as its default primary. Its
+  profile owns planning, delegation, integration, verification, and reporting.
+  The built-in `general` worker has broad host-tool access; delegate to it only
+  when that trust/access is appropriate, otherwise keep one writer. Use
+  `nix-reviewer` for independent NixOS/Home Manager review. It is read-only and
+  cannot inspect hardware configuration or `secrets/`; provide the actual
+  change/baseline in its task. Do not treat a prompt or profile as a sandbox.
+- The profile's preferred model is `openai/gpt-6-luna#medium`, but model
+  selection belongs to the session. New CLI sessions can select it explicitly
+  with `opencode run --model openai/gpt-6-luna#medium --agent orchestrator`;
+  in an existing session select both the profile and model. The global model
+  default is intentionally left unchanged.
 - For routine changes, locate the owning module, make the smallest supported
   edit, run the applicable checks above, and inspect the final diff. For
   hardware, runtime, or multi-module problems, establish the cause from

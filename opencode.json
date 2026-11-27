@@ -1,4 +1,5 @@
 {
+  "default_agent": "orchestrator",
   "mcp": {
     "servers": {
       "nixos-mcp": {
