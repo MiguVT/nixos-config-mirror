@@ -55,6 +55,7 @@ let
       rpm
       cpio
       kmod
+      diffutils
     ];
     unpackPhase = "tar -xzf $src";
     installPhase = ''
@@ -64,6 +65,10 @@ let
         rpm2cpio "$r" | cpio -idm --quiet
       done
       m=lib/modules/${bazzite.modDirVersion}
+      cmp -s ${configFile} "$m/config" || {
+        echo "modules/system/eac/bazzite-kernel-config is stale; refresh it from the new kernel RPM" >&2
+        exit 1
+      }
       install -Dm444 "$m/vmlinuz" $out/bzImage
       rm -rf "$m"/{.vmlinuz.hmac,build,source,updates,weak-updates,systemtap}
       mkdir -p $out/lib/modules

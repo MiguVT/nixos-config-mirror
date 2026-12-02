@@ -10,6 +10,10 @@
 #    nix hash convert --hash-algo sha256 --from base16 --to sri <digest>
 #  - Keep version/modDirVersion/upstream, the kmod RPM name and the userspace
 #    hashes in sync. ghcr prunes old tags, so bump before the pin disappears.
+#  - Refresh modules/system/eac/bazzite-kernel-config from the new kernel-core
+#    RPM: rpm2cpio kernel-core-<modDir>.rpm | cpio -idm
+#         ./lib/modules/<modDir>/config
+#    The kernel build fails if it does not match the RPM.
 #  - Fedora: update the Koji shim/grub RPM URLs and hashes together with the
 #    kernel; only release tested together.
 {
