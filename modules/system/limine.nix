@@ -22,6 +22,6 @@
 
   # Keep the vendor EAC boot path in sync after Limine installs.
   boot.loader.limine.extraInstallCommands = lib.mkAfter ''
-    ${config.system.build.eacInstall}/bin/eac-install || true
+    ${config.system.build.eacInstall}/bin/eac-install || echo "warning: EAC boot files were not updated; run 'sudo eac-install'" >&2
   '';
 }

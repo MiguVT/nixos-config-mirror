@@ -3,10 +3,18 @@
 # Bazzite's kernel and signed NVIDIA modules come from Universal Blue's akmods
 # images on ghcr.io. Fedora's shim and grub come from Koji. Bump the kernel,
 # modules, shim and grub together.
+#
+# Bump procedure:
+#  - Bazzite: take the content digest of the matching
+#    ghcr.io/ublue-os/akmods and akmods-nvidia-open layers, then convert it:
+#    nix hash convert --hash-algo sha256 --from base16 --to sri <digest>
+#  - Keep version/modDirVersion/upstream, the kmod RPM name and the userspace
+#    hashes in sync. ghcr prunes old tags, so bump before the pin disappears.
+#  - Fedora: update the Koji shim/grub RPM URLs and hashes together with the
+#    kernel; only release tested together.
 {
   bazzite = {
     version = "7.2.9";
-    release = "ogc3.1.fc44";
     modDirVersion = "7.2.9-ogc3.1.fc44.x86_64";
 
     # Vanilla source of the same version, only for kernelPackages tools.

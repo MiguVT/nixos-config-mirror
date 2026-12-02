@@ -15,7 +15,7 @@ let
     name = "eac-install";
     runtimeInputs = with pkgs; [
       coreutils
-      findutils
+      diffutils
       gnugrep
       gnused
       util-linux
@@ -31,22 +31,56 @@ let
       fi
 
       mkdir -p "$DIR/kernels" "$DIR/entries"
-      install -Dm444 ${vendor.bootChain}/EFI/fedora/shimx64.efi "$DIR/shimx64.efi"
-      install -Dm444 ${vendor.bootChain}/EFI/fedora/mmx64.efi "$DIR/mmx64.efi"
-      install -Dm444 ${vendor.bootChain}/EFI/fedora/grubx64.efi "$DIR/grubx64.efi"
+
+      copy_atomic() {
+        src=$1
+        dst=$2
+        if [ -f "$dst" ] && cmp -s "$src" "$dst"; then
+          return 0
+        fi
+        install -Dm644 "$src" "$dst.tmp"
+        mv -f "$dst.tmp" "$dst"
+      }
+
+      copy_atomic ${vendor.bootChain}/EFI/fedora/shimx64.efi "$DIR/shimx64.efi"
+      copy_atomic ${vendor.bootChain}/EFI/fedora/mmx64.efi "$DIR/mmx64.efi"
+      copy_atomic ${vendor.bootChain}/EFI/fedora/grubx64.efi "$DIR/grubx64.efi"
 
       K=$(basename "$(readlink -f "$TOP/kernel")")
       I=$(basename "$(readlink -f "$TOP/initrd")")
-      cp -f "$(readlink -f "$TOP/kernel")" "$DIR/kernels/$K"
-      cp -f "$(readlink -f "$TOP/initrd")" "$DIR/kernels/$I"
-      find "$DIR/kernels" -type f ! -name "$K" ! -name "$I" -delete
+      copy_atomic "$(readlink -f "$TOP/kernel")" "$DIR/kernels/$K"
+      copy_atomic "$(readlink -f "$TOP/initrd")" "$DIR/kernels/$I"
+
+      ENTRY="$DIR/entries/nixos-eac.conf"
+      PREV="$DIR/entries/nixos-eac-previous.conf"
+      if [ -f "$ENTRY" ]; then
+        sed 's/^title .*/title NixOS EAC (previous)/' "$ENTRY" > "$PREV.tmp"
+        mv -f "$PREV.tmp" "$PREV"
+      fi
 
       {
         echo "title NixOS EAC"
+        echo "version $(date +%s)"
         echo "linux /EFI/eac/kernels/$K"
         echo "initrd /EFI/eac/kernels/$I"
         echo "options init=$TOP/init $(< "$TOP/kernel-params")"
-      } > "$DIR/entries/nixos-eac.conf"
+      } > "$ENTRY.tmp"
+      mv -f "$ENTRY.tmp" "$ENTRY"
+
+      # Keep only the kernel/initrd files the current and previous entries use.
+      keep=" $K $I "
+      for e in "$PREV" "$ENTRY"; do
+        [ -f "$e" ] || continue
+        keep="$keep $(sed -n 's#^\(linux\|initrd\) /EFI/eac/kernels/##p' "$e")"
+      done
+      for f in "$DIR/kernels"/*; do
+        [ -e "$f" ] || continue
+        b=$(basename "$f")
+        case " $keep " in
+          *" $b "*) ;;
+          *) rm -f "$f" ;;
+        esac
+      done
 
       printf '%s\n' \
         'set timeout=3' \
@@ -215,6 +249,9 @@ in
   # EAC's host-side setup installs its transient service/socket under
   # /usr/lib/systemd/system, a path NixOS does not create. systemd searches it,
   # so provide the directory and let EAC populate it.
+  # EAC's host setup installs /usr/local/bin/easyanticheat_eos and its unit
+  # under /usr/lib/systemd/system. Those are vendor-managed and live outside
+  # the Nix store; nixos-rebuild neither updates nor removes them.
   systemd.tmpfiles.rules = [
     "d /usr/lib 0755 root root -"
     "d /usr/lib/systemd 0755 root root -"

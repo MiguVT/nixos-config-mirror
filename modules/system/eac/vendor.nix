@@ -23,7 +23,31 @@ let
   akmodsLayer = ghcrFetch "bazzite-akmods.tar.gz" bazzite.akmods;
   nvidiaLayer = ghcrFetch "bazzite-nvidia-open.tar.gz" bazzite.nvidia;
 
-  kernelDrv = pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
+  # The real kernel config from the vendor RPM, parsed at evaluation time.
+  configFile = ./bazzite-kernel-config;
+  configValues = lib.listToAttrs (
+    lib.concatMap (
+      line:
+      let
+        m = builtins.match "CONFIG_([^=]+)=([ym])" line;
+      in
+      lib.optional (m != null) {
+        name = builtins.elemAt m 0;
+        value = builtins.elemAt m 1;
+      }
+    ) (lib.splitString "\n" (builtins.readFile configFile))
+  );
+  kernelConfig = configValues // {
+    isSet = attr: configValues ? ${attr};
+    getValue = attr: configValues.${attr} or null;
+    isYes = attr: (configValues.${attr} or null) == "y";
+    isNo = attr: (configValues.${attr} or null) == "n";
+    isModule = attr: (configValues.${attr} or null) == "m";
+    isEnabled = attr: (configValues.${attr} or null) == "y" || (configValues.${attr} or null) == "m";
+    isDisabled = attr: !(configValues ? ${attr}) || (configValues.${attr} or null) == "n";
+  };
+
+  kernelDrv = pkgs.stdenvNoCC.mkDerivation {
     pname = "linux-bazzite";
     inherit (bazzite) version;
     src = akmodsLayer;
@@ -65,23 +89,16 @@ let
       buildDTBs = false;
       kernelOlder = lib.versionOlder bazzite.version;
       kernelAtLeast = lib.versionAtLeast bazzite.version;
-      configfile = "${finalAttrs.finalPackage}/lib/modules/${bazzite.modDirVersion}/config";
-      # Defining `features` makes NixOS skip its kernel-config assertions.
-      # Only two kconfig checks exist in NixOS; both hold for Bazzite.
-      config = {
-        isSet = _: true;
-        isYes = _: true;
-        isNo = _: false;
-        isModule = _: true;
-        isEnabled = _: true;
-        isDisabled = _: false;
-      };
+      configfile = configFile;
+      # `features` makes NixOS skip its kernel-config assertions; the parsed
+      # real config still backs kernel.config for modules that inspect it.
+      config = kernelConfig;
       features = {
         ia32Emulation = true;
         efiBootStub = true;
       };
     };
-  });
+  };
 
   # NixOS's boot.kernelPackages applies kernelPatches/randstructSeed through
   # kernel.override. The vendor kernel is fixed, so the override is a no-op.
