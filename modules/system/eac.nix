@@ -16,6 +16,7 @@ let
     runtimeInputs = with pkgs; [
       coreutils
       diffutils
+      gawk
       gnugrep
       gnused
       util-linux
@@ -107,6 +108,23 @@ let
           *) efibootmgr --bootorder "''${ORDER:+$ORDER,}$NUM" ;;
         esac
       fi
+
+      # The eac specialisation must not be booted through Limine: that bypasses
+      # shim/grub and the measured chain. Remove its generated menu block.
+      LIMINE_CONF="$ESP/limine/limine.conf"
+      if [ -f "$LIMINE_CONF" ]; then
+        awk '
+          tolower($0) ~ /^\/+eac$/ { skip=1; next }
+          skip && /^[a-zA-Z_]+:/ { next }
+          skip && /^[[:space:]]*$/ { next }
+          { skip=0; print }
+        ' "$LIMINE_CONF" > "$LIMINE_CONF.tmp"
+        if cmp -s "$LIMINE_CONF" "$LIMINE_CONF.tmp"; then
+          rm -f "$LIMINE_CONF.tmp"
+        else
+          mv -f "$LIMINE_CONF.tmp" "$LIMINE_CONF"
+        fi
+      fi
     '';
   };
 
@@ -128,6 +146,16 @@ let
       efibootmgr --bootnext "$NUM"
       systemctl reboot
     '';
+  };
+
+  eacDesktop = pkgs.makeDesktopItem {
+    name = "nixos-eac";
+    desktopName = "NixOS EAC";
+    comment = "Reboot into the Easy Anti-Cheat boot entry";
+    exec = "/run/wrappers/bin/pkexec ${reboot}/bin/eac-reboot";
+    icon = "system-reboot";
+    categories = [ "Game" ];
+    terminal = false;
   };
 
   enroll = pkgs.writeShellApplication {
@@ -243,15 +271,14 @@ in
     reboot
     enroll
     check
+    eacDesktop
   ];
   system.build.eacInstall = install;
 
-  # EAC's host-side setup installs its transient service/socket under
-  # /usr/lib/systemd/system, a path NixOS does not create. systemd searches it,
-  # so provide the directory and let EAC populate it.
-  # EAC's host setup installs /usr/local/bin/easyanticheat_eos and its unit
-  # under /usr/lib/systemd/system. Those are vendor-managed and live outside
-  # the Nix store; nixos-rebuild neither updates nor removes them.
+  # EAC's host setup installs its service binary under /usr/local/bin and its
+  # unit/drop-ins under /usr/lib/systemd/system. NixOS does not create those
+  # paths; systemd searches the latter. The files are vendor-managed and live
+  # outside the Nix store, so nixos-rebuild neither updates nor removes them.
   systemd.tmpfiles.rules = [
     "d /usr/lib 0755 root root -"
     "d /usr/lib/systemd 0755 root root -"
