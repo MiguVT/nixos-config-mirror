@@ -108,6 +108,7 @@
       "davinci-resolve-studio"
       "cuda_cudart"
       "cuda_nvcc"
+      "cuda_nvml_dev"
       "libnvvm"
       "cuda_crt"
       "ookla-speedtest"

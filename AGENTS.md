@@ -64,20 +64,75 @@
   `<type>(<theme>): <imperative message>` (Conventional Commits), consistent
   with recent history.
 
+## Model routing (OpenCode Go allowance)
+
+`opencode-go/*` is the paid Go subscription: one shared monthly allowance, where
+each model's `go.monthly_usage.go` is the dollar spend equal to 100% of the
+plan. `opencode/*` is Console: pay-as-you-go credits plus free promo IDs that
+cost neither credits nor allowance. Run `/models` before pinning; both lists
+change monthly. Console workspace enablement gates only `opencode/*` models;
+`opencode-go/*` models work regardless of it.
+
+Agent work is output-heavy (output costs 4x input, and reasoning tokens are
+output), so rank models by output cost as a share of the plan, not sticker
+price:
+
+| Role | Model | Out %/1M |
+| --- | --- | --- |
+| default agent, build, plan, general | `opencode-go/deepseek-v4.1-flash#low` | 0.60 ($100) |
+| explore | `opencode/deepseek-v4.1-flash-free#low` (paid twin `opencode-go/deepseek-v4.1-flash#low`) | 0 |
+| title | `opencode-go/hy4-flash#none` | 0.28 ($100) |
+| nix-reviewer, hard one-off escalation | `opencode-go/glm-5.3#high` | 2.20 ($200) |
+
+The root `model` does not retain a variant in V2; the `#low`/`#none` effort lives
+on the agent pins, so keep every selectable primary pinned. Pins apply to new
+sessions: one already running keeps the model it was created with until you
+change it with `/models`; editing config does not switch it.
+
+Free IDs are safe only as follows:
+
+| Free ID | Context | Privacy | Use for |
+| --- | --- | --- | --- |
+| `opencode/deepseek-v4.1-flash-free` | 200k/32k | ZDR, no training | non-secret work; explore |
+| `opencode/mimo-v2.6-flash-free` | 200k/32k | feedback promo; no ZDR stated | non-sensitive bulk, drafts; paid twin `opencode-go/mimo-v2.6-flash` |
+| `opencode/beam-free`, `opencode-go/beam-free` | 1M/131k | 30-day retention, no training, region-restricted | non-sensitive only |
+| `opencode/hy4-flash-free` | 1M/65k | ZDR, no training | disabled in this workspace; enabling affects all members |
+
+- Keep effort at `#low` on high-turn agents. Escalate one session, or pass
+  `model` to one `subagent` call; never raise a default. `nix-reviewer` stays
+  on `glm-5.3` because a same-family review is a weak gate.
+- Never use `*-contributor*`, `iceman-free`, `big-pickle`,
+  `tidepool-alpha-free`, `seaglass-alpha-free`, `flint-40b-free`, or
+  `nemotron-3.5-*-free`: they retain or train on request data.
+- Free promos expire without notice. Never make a `-free` ID the only path: keep
+  the paid twin named beside it, and prefer the paid model above ~150k context
+  (free windows can be 5x smaller). `hy4-flash` is an experiment: confine it to
+  roles where a mistake is cheap.
+- Avoid `deepseek-v4-pro`, `kimi-k3.1-pro`, `step-5`, `qwen4-max`, `grok-4.7`,
+  `gemini-4-argon`, `kimi-k3`: 13-100% of the plan per 1M output.
+- DeepSeek Flash charges 2x on weekdays 01:00-04:00 and 06:00-10:00 UTC. Avoid
+  scheduling heavy runs in those windows instead of switching models.
+
 ## Evidence and workflow
 
-- OpenCode uses the project-local `orchestrator` as its default primary. Its
-  profile owns planning, delegation, integration, verification, and reporting.
-  The built-in `general` worker has broad host-tool access; delegate to it only
-  when that trust/access is appropriate, otherwise keep one writer. Use
-  `nix-reviewer` for independent NixOS/Home Manager review. It is read-only and
-  cannot inspect hardware configuration or `secrets/`; provide the actual
+- OpenCode uses the project-local `orchestrator` as its default primary
+  (`default_agent` in `/etc/nixos/opencode.json`). Its profile owns planning,
+  delegation, integration, verification, and reporting. The built-in `general`
+  worker has broad host-tool access; delegate to it only when that trust/access
+  is appropriate, otherwise keep one writer. Workers gather evidence and make
+  bounded edits but do not run Nix builds; the orchestrator builds serially.
+  Use `nix-reviewer` for independent NixOS/Home Manager review. It is read-only
+  and cannot inspect hardware configuration or `secrets/`; provide the actual
   change/baseline in its task. Do not treat a prompt or profile as a sandbox.
-- The profile's preferred model is `openai/gpt-6-luna#medium`, but model
-  selection belongs to the session. New CLI sessions can select it explicitly
-  with `opencode run --model openai/gpt-6-luna#medium --agent orchestrator`;
-  in an existing session select both the profile and model. The global model
-  default is intentionally left unchanged.
+  That config also gates irreversible actions (activation, push, reset,
+  `sudo`, `sops`, editing `secrets/`) behind approval.
+- The generated `modules/apps/ai.nix` config holds the authoritative pins; the
+  project-local `/etc/nixos/opencode.json` adds `default_agent`, permissions,
+  and MCP. Paid work uses the Go subscription; `-free` Console IDs are opt-in
+  extras with paid twins documented above. The `local-llama` provider is kept
+  for offline/private work only. Model selection still belongs to the session:
+  new CLI sessions can select it with
+  `opencode run --model opencode-go/deepseek-v4.1-flash#low --agent orchestrator`.
 - For routine changes, locate the owning module, make the smallest supported
   edit, run the applicable checks above, and inspect the final diff. For
   hardware, runtime, or multi-module problems, establish the cause from

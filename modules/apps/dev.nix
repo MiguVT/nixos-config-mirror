@@ -1,6 +1,30 @@
 { lib, pkgs, ... }:
 
 let
+  # Prefer project-installed JS CLIs when invoked inside a project, while
+  # retaining pinned Nix-provided commands for standalone terminal use.
+  projectAwareCli =
+    name: package:
+    pkgs.writeShellApplication {
+      inherit name;
+      runtimeInputs = [ pkgs.coreutils ];
+      text = ''
+        current="$PWD"
+        while :; do
+          candidate="$current/node_modules/.bin/${name}"
+          if [[ -f "$current/package.json" && -x "$candidate" ]]; then
+            exec "$candidate" "$@"
+          fi
+          [[ "$current" == "/" ]] && break
+          current="$(dirname "$current")"
+        done
+        exec "${package}/bin/${name}" "$@"
+      '';
+    };
+
+  biomeCli = projectAwareCli "biome" pkgs.biome;
+  prettierCli = projectAwareCli "prettier" pkgs.prettier;
+
   # Pin extensions from Open VSX and install them through Nix, so the
   # read-only VSCodium profile never downloads or updates extensions itself.
   mkOpenVSXExtension =
@@ -30,7 +54,7 @@ let
         description = "Open VSX extension ${publisher}.${name}";
         homepage = "https://open-vsx.org/extension/${publisher}/${name}";
         inherit license;
-        platforms = lib.platforms.all;
+        platforms = if targetPlatform == "linux-x64" then [ "x86_64-linux" ] else lib.platforms.all;
       };
     };
 
@@ -208,8 +232,9 @@ let
       publisher = "redhat";
       name = "java";
       version = "1.59.2026112708";
-      hash = "sha256-p1cEWCqrAmPWx6QL+XH0hZApwayn7w7K8aOJcK+IUs4=";
+      hash = "sha256-i8FnIxicPprWfMfH8ErFoDmW9GVoE6bX2vo4pbAWlnw=";
       license = lib.licenses.epl20;
+      targetPlatform = "linux-x64";
     }
     {
       publisher = "llvm-vs-code-extensions";
@@ -294,6 +319,7 @@ in
           # Disable extension-level telemetry as well as editor telemetry.
           "gitlens.telemetry.enabled" = false;
           "docker.lsp.telemetry" = "off";
+          "redhat.telemetry.enabled" = false;
 
           "nix.enableLanguageServer" = true;
           "nix.serverPath" = "nil";
@@ -314,6 +340,10 @@ in
       # Shared editor/terminal tools. Project-specific JS tooling and
       # Playwright dependencies stay in each project's lockfile.
       nodejs_24
+      biomeCli
+      prettierCli
+      go
+      delve
       bash-language-server
       shellcheck
       shfmt
@@ -322,6 +352,7 @@ in
       gopls
       clang-tools
       phpactor
+      podman-compose
     ];
   };
 }

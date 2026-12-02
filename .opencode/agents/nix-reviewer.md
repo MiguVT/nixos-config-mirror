@@ -1,7 +1,7 @@
 ---
 description: Independently reviews NixOS and Home Manager changes for correctness, security, and regressions; read-only.
 mode: subagent
-model: openai/gpt-6-luna
+model: opencode-go/glm-5.3#high
 permissions:
   - action: "*"
     resource: "*"

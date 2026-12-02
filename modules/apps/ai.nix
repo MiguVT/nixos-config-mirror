@@ -139,13 +139,15 @@ in
       source = (pkgs.formats.json { }).generate "opencode.json" {
         "$schema" = "https://opencode.ai/config.json";
 
-        # Default model: cheap OpenRouter GLM with 1M context and prompt caching.
-        # Local llama server stays available for offline/private work.
-        "model" = "openrouter/z-ai/glm-5.3-flash";
+        # Default model: OpenCode Go DeepSeek V4.1 Flash (cheap, cached input).
+        # The root default does not retain a variant; every selectable agent
+        # pins its own effort instead. The local llama server stays available
+        # for offline/private work but is no longer on any default path.
+        "model" = "opencode-go/deepseek-v4.1-flash";
 
         # Cap tool output kept in context (truncated output is still
         # retrievable via targeted follow-up reads). Reduces paid input
-        # tokens on OpenRouter and context pressure on the local 64k model.
+        # tokens and context pressure on smaller-context models.
         "tool_output" = {
           "max_lines" = 600;
           "max_bytes" = 49152;
@@ -160,10 +162,36 @@ in
           };
           "buffer" = "15%";
         };
-        # V2 equivalent of V1 `small_model`: the built-in title agent.
+        # Cost policy: paid work runs on the Go subscription at the lowest
+        # useful reasoning effort; free Console promos cover read-only work.
+        # Output tokens dominate the bill (4x input on DeepSeek Flash), so
+        # effort level is the main lever, not prompt size: the stable
+        # instructions are cache reads at $0.003/M. Escalate a single session
+        # with #high/#max only when a task actually needs it.
         "agents" = {
+          # Titles are trivial: cheapest paid model with reasoning off. The
+          # only free ID with #none (opencode/hy4-flash-free) is disabled in
+          # this workspace, so this stays on the paid tier.
           "title" = {
-            "model" = "local-llama/qwen3.8-27b-fast";
+            "model" = "opencode-go/hy4-flash#none";
+          };
+          # Built-in primaries stay cheap when a session does not pin a model.
+          "build" = {
+            "model" = "opencode-go/deepseek-v4.1-flash#low";
+          };
+          "plan" = {
+            "model" = "opencode-go/deepseek-v4.1-flash#low";
+          };
+          # Workers: high-volume and mechanical, so the lowest effort.
+          "general" = {
+            "model" = "opencode-go/deepseek-v4.1-flash#low";
+          };
+          # Explore is read-only and input-heavy, so the free ZDR twin costs
+          # nothing on either meter. Promo fallback: the paid 1M-context
+          # opencode-go/deepseek-v4.1-flash#low (free is 200k; use paid for
+          # tasks above ~150k context).
+          "explore" = {
+            "model" = "opencode/deepseek-v4.1-flash-free#low";
           };
         };
 
