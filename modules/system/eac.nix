@@ -1,0 +1,228 @@
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+
+let
+  vendor = import ./eac/vendor.nix { inherit pkgs; };
+  esp = config.boot.loader.efi.efiSysMountPoint;
+
+  # Sync the vendor boot chain, kernel and initrd onto the ESP, and register
+  # the firmware entry. Runs after Limine's own installer (see limine.nix).
+  install = pkgs.writeShellApplication {
+    name = "eac-install";
+    runtimeInputs = with pkgs; [
+      coreutils
+      findutils
+      gnugrep
+      gnused
+      util-linux
+      efibootmgr
+    ];
+    text = ''
+      ESP=${lib.escapeShellArg esp}
+      DIR="$ESP/EFI/eac"
+      TOP=$(readlink -f /nix/var/nix/profiles/system/specialisation/eac)
+      if [ ! -e "$TOP/kernel" ]; then
+        echo "eac-install: no eac specialisation in the current generation" >&2
+        exit 0
+      fi
+
+      mkdir -p "$DIR/kernels" "$DIR/entries"
+      install -Dm444 ${vendor.bootChain}/EFI/fedora/shimx64.efi "$DIR/shimx64.efi"
+      install -Dm444 ${vendor.bootChain}/EFI/fedora/mmx64.efi "$DIR/mmx64.efi"
+      install -Dm444 ${vendor.bootChain}/EFI/fedora/grubx64.efi "$DIR/grubx64.efi"
+
+      K=$(basename "$(readlink -f "$TOP/kernel")")
+      I=$(basename "$(readlink -f "$TOP/initrd")")
+      cp -f "$(readlink -f "$TOP/kernel")" "$DIR/kernels/$K"
+      cp -f "$(readlink -f "$TOP/initrd")" "$DIR/kernels/$I"
+      find "$DIR/kernels" -type f ! -name "$K" ! -name "$I" -delete
+
+      {
+        echo "title NixOS EAC"
+        echo "linux /EFI/eac/kernels/$K"
+        echo "initrd /EFI/eac/kernels/$I"
+        echo "options init=$TOP/init $(< "$TOP/kernel-params")"
+      } > "$DIR/entries/nixos-eac.conf"
+
+      printf '%s\n' \
+        'set timeout=3' \
+        'set blsdir=/EFI/eac/entries' \
+        'function load_video { insmod all_video; }' \
+        'blscfg' > "$DIR/grub.cfg"
+
+      BOOTS=$(efibootmgr)
+      if ! grep -q 'NixOS EAC' <<< "$BOOTS"; then
+        ESP_DEV=$(findmnt -no SOURCE "$ESP")
+        PART=$(basename "$(readlink -f "$ESP_DEV")")
+        NUM=$(cat "/sys/class/block/$PART/partition")
+        DISK=$(basename "$(dirname "$(readlink -f "/sys/class/block/$PART")")")
+        efibootmgr --create-only --disk "/dev/$DISK" --part "$NUM" \
+          --label "NixOS EAC" --loader '\EFI\eac\shimx64.efi'
+      fi
+
+      BOOTS=$(efibootmgr)
+      NUM=$(sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\{0,1\} NixOS EAC.*/\1/p' <<< "$BOOTS" | head -1)
+      if [ -n "$NUM" ]; then
+        ORDER=$(sed -n 's/^BootOrder: //p' <<< "$BOOTS")
+        case ",$ORDER," in
+          *",$NUM,"*) ;;
+          *) efibootmgr --bootorder "''${ORDER:+$ORDER,}$NUM" ;;
+        esac
+      fi
+    '';
+  };
+
+  reboot = pkgs.writeShellApplication {
+    name = "eac-reboot";
+    runtimeInputs = with pkgs; [
+      coreutils
+      gnused
+      efibootmgr
+      systemd
+    ];
+    text = ''
+      BOOTS=$(efibootmgr)
+      NUM=$(sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\{0,1\} NixOS EAC.*/\1/p' <<< "$BOOTS" | head -1)
+      if [ -z "$NUM" ]; then
+        echo "eac-reboot: no NixOS EAC firmware entry; run 'sudo eac-install'" >&2
+        exit 1
+      fi
+      efibootmgr --bootnext "$NUM"
+      systemctl reboot
+    '';
+  };
+
+  enroll = pkgs.writeShellApplication {
+    name = "eac-enroll-mok";
+    runtimeInputs = [ pkgs.mokutil ];
+    text = ''
+      mokutil --import ${vendor.mokCert}/akmods-ublue.der
+      echo "Now run: sudo eac-reboot, then choose Enroll MOK in MokManager."
+    '';
+  };
+
+  check = pkgs.writeShellApplication {
+    name = "eac-check";
+    runtimeInputs = with pkgs; [
+      coreutils
+      findutils
+      gnugrep
+      mokutil
+    ];
+    text = ''
+      fail=0
+      ok() { printf '%-20s OK\n' "$1"; }
+      bad() { printf '%-20s FAIL (%s)\n' "$1" "$2"; fail=1; }
+
+      sb=$(od -An -t u1 -j4 -N1 /sys/firmware/efi/efivars/SecureBoot-* 2>/dev/null | tr -d ' ')
+      if [ "$sb" = 1 ]; then ok secure-boot; else bad secure-boot "Secure Boot not enabled"; fi
+      if [ -e /dev/tpm0 ]; then ok tpm; else bad tpm "no /dev/tpm0"; fi
+      if grep -q '\[integrity\]' /sys/kernel/security/lockdown; then
+        ok lockdown
+      else
+        bad lockdown "$(< /sys/kernel/security/lockdown)"
+      fi
+      if [ "$(< /proc/sys/kernel/kexec_load_disabled)" = 1 ]; then ok kexec; else bad kexec "kexec enabled"; fi
+      if grep -q bpf /sys/kernel/security/lsm; then ok bpf-lsm; else bad bpf-lsm "bpf not active"; fi
+      cmdline=$(< /proc/cmdline)
+      for token in lockdown=integrity iommu.passthrough=0 intel_iommu=on module.sig_enforce=1 sysctl.kernel.kexec_load_disabled=1; do
+        if tr ' ' '\n' <<< "$cmdline" | grep -qxF "$token"; then
+          ok "cmdline:$token"
+        else
+          bad "cmdline:$token" "missing"
+        fi
+      done
+      if [ -x /usr/local/bin/easyanticheat_eos ]; then
+        ok eac-service
+      else
+        bad eac-service "binary not installed"
+      fi
+      if [ -n "$(find /sys/class/iommu -mindepth 1 -maxdepth 1 -print -quit 2>/dev/null)" ]; then
+        ok iommu
+      else
+        bad iommu "no IOMMU"
+      fi
+      case "$(uname -r)" in
+        *ogc*) ok vendor-kernel ;;
+        *) bad vendor-kernel "$(uname -r)" ;;
+      esac
+      if mokutil --test-key ${vendor.mokCert}/akmods-ublue.der >/dev/null 2>&1; then
+        ok mok
+      else
+        bad mok "Universal Blue MOK not enrolled"
+      fi
+
+      if [ "$fail" = 0 ]; then echo "all checks passed"; else exit 1; fi
+    '';
+  };
+in
+{
+  specialisation.eac.configuration =
+    { config, lib, ... }:
+    {
+      # Boot NixOS on Bazzite's signed kernel.
+      boot.kernelPackages = lib.mkForce vendor.linuxPackages;
+
+      boot.kernelParams = lib.mkAfter [
+        "lockdown=integrity"
+        "amd_iommu=on"
+        "intel_iommu=on"
+        "iommu.passthrough=0"
+        "module.sig_enforce=1"
+        "sysctl.kernel.kexec_load_disabled=1"
+      ];
+      security.lsm = lib.mkForce [
+        "landlock"
+        "lockdown"
+        "yama"
+        "integrity"
+        "bpf"
+      ];
+      boot.kernel.sysctl."kernel.kexec_load_disabled" = 1;
+      boot.initrd.allowMissingModules = true;
+
+      # Vendor kernel modules plus Universal Blue's signed NVIDIA modules.
+      # Locally built modules (openrazer, xpadneo, ...) cannot load under
+      # lockdown and are left out of this boot path.
+      system.modulesTree = lib.mkForce [
+        (lib.getOutput "modules" vendor.kernel)
+        vendor.nvidiaModules
+      ];
+
+      hardware.nvidia = lib.mkIf config.hardware.nvidia.enabled {
+        package = lib.mkForce vendor.nvidia;
+        open = lib.mkForce true;
+      };
+      hardware.openrazer.enable = lib.mkForce false;
+      hardware.xpadneo.enable = lib.mkForce false;
+
+      # sched_ext BPF is not part of the EAC path.
+      services.scx-loader.enable = lib.mkForce false;
+    };
+
+  environment.systemPackages = [
+    install
+    reboot
+    enroll
+    check
+  ];
+  system.build.eacInstall = install;
+
+  # EAC's host-side setup installs its transient service/socket under
+  # /usr/lib/systemd/system, a path NixOS does not create. systemd searches it,
+  # so provide the directory and let EAC populate it.
+  systemd.tmpfiles.rules = [
+    "d /usr/lib 0755 root root -"
+    "d /usr/lib/systemd 0755 root root -"
+    "d /usr/lib/systemd/system 0755 root root -"
+    "d /usr/local 0755 root root -"
+    "d /usr/local/bin 0755 root root -"
+    # Root's PATH under pkexec does not include the NixOS profile.
+    "L+ /usr/local/bin/systemctl - - - - /run/current-system/sw/bin/systemctl"
+    "L+ /usr/local/bin/systemd-run - - - - /run/current-system/sw/bin/systemd-run"
+  ];
+}

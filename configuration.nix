@@ -39,6 +39,7 @@
     ./modules/system/audio.nix
     ./modules/system/building.nix
     ./modules/system/display.nix
+    ./modules/system/eac.nix
     ./modules/system/firewall.nix
     ./modules/system/forgejo.nix
     ./modules/system/limine.nix
@@ -48,6 +49,7 @@
     ./modules/system/nix.nix
     ./modules/system/nix-ld.nix
     ./modules/system/scx.nix
+    ./modules/system/secureboot.nix
     ./modules/system/sops.nix
     ./modules/system/zram.nix
 
@@ -115,6 +117,9 @@
       "rpcs3"
       "libsciter"
     ];
+
+  # Accept NVIDIA's driver licence (the vendor EAC path also uses it).
+  nixpkgs.config.nvidia.acceptLicense = true;
 
   networking.hostName = "nixos";
   networking.networkmanager.enable = true;
