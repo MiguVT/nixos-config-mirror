@@ -8,7 +8,9 @@
   sops.age.keyFile = "/var/lib/sops-nix/key.txt";
 
   # forgejo-runner registration token (consumed by services.forgejo-runner)
-  sops.secrets."forgejo_token" = { };
+  sops.secrets."forgejo_token" = {
+    restartUnits = [ "forgejo-runner-default.service" ];
+  };
 
   # llama-server API key (consumed by systemd.services.llama-server and OpenCode)
   sops.secrets."llama_key" = {

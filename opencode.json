@@ -14,6 +14,71 @@
     },
     {
       "action": "shell",
+      "resource": "nh os test",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "nixos-rebuild*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "home-manager switch*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "systemctl reboot*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "systemctl poweroff*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "systemctl halt*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "reboot*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "poweroff*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "efibootmgr*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "eac-install*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "eac-enroll-mok*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "nix-collect-garbage*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "nh clean*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
       "resource": "git push*",
       "effect": "ask"
     },
@@ -49,6 +114,8 @@
         "type": "local",
         "command": [
           "uvx",
+          "--from",
+          "mcp-nixos==3.1.1",
           "mcp-nixos"
         ]
       }

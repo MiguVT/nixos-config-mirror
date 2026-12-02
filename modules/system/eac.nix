@@ -47,8 +47,11 @@ let
       copy_atomic ${vendor.bootChain}/EFI/fedora/mmx64.efi "$DIR/mmx64.efi"
       copy_atomic ${vendor.bootChain}/EFI/fedora/grubx64.efi "$DIR/grubx64.efi"
 
-      K=$(basename "$(readlink -f "$TOP/kernel")")
-      I=$(basename "$(readlink -f "$TOP/initrd")")
+      # Name the copies after their store directories, not just bzImage /
+      # initrd: otherwise every update overwrites the same two files and the
+      # "previous" entry silently points at the new kernel and initrd.
+      K=$(basename "$(dirname "$(readlink -f "$TOP/kernel")")")
+      I=$(basename "$(dirname "$(readlink -f "$TOP/initrd")")")
       copy_atomic "$(readlink -f "$TOP/kernel")" "$DIR/kernels/$K"
       copy_atomic "$(readlink -f "$TOP/initrd")" "$DIR/kernels/$I"
 
@@ -134,15 +137,42 @@ let
       coreutils
       gnused
       efibootmgr
+      mokutil
       systemd
     ];
     text = ''
+      force=0
+      if [ "''${1:-}" = "--force" ]; then
+        force=1
+      fi
+
       BOOTS=$(efibootmgr)
       NUM=$(sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\{0,1\} NixOS EAC.*/\1/p' <<< "$BOOTS" | head -1)
       if [ -z "$NUM" ]; then
         echo "eac-reboot: no NixOS EAC firmware entry; run 'sudo eac-install'" >&2
         exit 1
       fi
+
+      # Refuse to reboot into an EAC path that cannot work yet. --force skips
+      # this when the checks are known to be stale or unavailable.
+      if [ "$force" = 0 ]; then
+        sb=$(od -An -t u1 -j4 -N1 /sys/firmware/efi/efivars/SecureBoot-* 2>/dev/null | tr -d ' ' || true)
+        if [ "$sb" != "1" ]; then
+          echo "eac-reboot: Secure Boot is not enabled; enroll keys first, or use --force" >&2
+          exit 1
+        fi
+        if ! mokutil --test-key ${vendor.mokCert}/akmods-ublue.der >/dev/null 2>&1; then
+          echo "eac-reboot: Universal Blue MOK is not enrolled; run 'sudo eac-enroll-mok' and enroll it in MokManager, or use --force" >&2
+          exit 1
+        fi
+        for f in ${esp}/EFI/eac/shimx64.efi ${esp}/EFI/eac/mmx64.efi ${esp}/EFI/eac/grubx64.efi ${esp}/EFI/eac/entries/nixos-eac.conf; do
+          if [ ! -f "$f" ]; then
+            echo "eac-reboot: missing $f; run 'sudo eac-install', or use --force" >&2
+            exit 1
+          fi
+        done
+      fi
+
       efibootmgr --bootnext "$NUM"
       systemctl reboot
     '';
@@ -163,7 +193,8 @@ let
     runtimeInputs = [ pkgs.mokutil ];
     text = ''
       mokutil --import ${vendor.mokCert}/akmods-ublue.der
-      echo "Now run: sudo eac-reboot, then choose Enroll MOK in MokManager."
+      echo "Now run: sudo eac-reboot --force, then choose Enroll MOK in MokManager."
+      echo "(--force is required because the key is not enrolled until MokManager runs.)"
     '';
   };
 

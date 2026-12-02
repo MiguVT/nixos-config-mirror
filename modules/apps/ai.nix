@@ -77,6 +77,7 @@ in
     AI_MODELS_PATH = aiModelsPath;
   };
 
+  # LAN clients reach this through the router; the host firewall must allow it.
   networking.firewall.allowedTCPPorts = [
     8001 # llama-server
   ];

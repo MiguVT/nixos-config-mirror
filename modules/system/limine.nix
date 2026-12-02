@@ -4,6 +4,9 @@
   boot.loader.systemd-boot.enable = false;
   boot.loader.limine = {
     enable = true;
+    # Each generation copies a kernel and initrd to the 1 GiB ESP, and EAC
+    # keeps its own pair. Bound the menu so a run of switches cannot fill it.
+    maxGenerations = 6;
 
     # Sign the Limine EFI binary with our own sbctl keys so the firmware can
     # verify it once Secure Boot is enabled. Keys are generated on the first

@@ -1,4 +1,4 @@
-{ ... }:
+{ config, ... }:
 
 {
   # 1. Container Runtime (Podman)
@@ -25,8 +25,9 @@
       # token: injected from a systemd credential, never stored in the Nix store
     };
 
-    # Exposed at /run/secrets/forgejo_token by sops-nix, loaded via LoadCredential
-    secrets.server.connections.default.token_url = "/run/secrets/forgejo_token";
+    # sops-nix exposes the token at its configured path; the runner module
+    # loads it via LoadCredential instead of putting it in the Nix store.
+    secrets.server.connections.default.token_url = config.sops.secrets."forgejo_token".path;
   };
 
   # The NixOS runner module uses the host Podman API for docker-labeled jobs.
