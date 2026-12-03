@@ -4,9 +4,10 @@
   services.xserver.enable = true; # Xwayland compatibility
   services.desktopManager.plasma6.enable = true;
 
-  # Workaround for Plasma 6.8.x KWin Wayland stutter / FPS drops
+  # KWin's DRM color pipeline crashes with the NVIDIA driver (KDE bug 520842),
+  # taking down the Wayland greeter/session before graphical.target is usable.
   environment.sessionVariables = {
-    KWIN_DRM_USE_COLOR_PIPELINE = "1";
+    KWIN_DRM_USE_COLOR_PIPELINE = "0";
   };
 
   fonts.packages = with pkgs; [

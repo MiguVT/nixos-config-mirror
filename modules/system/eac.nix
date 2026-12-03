@@ -8,6 +8,9 @@
 let
   vendor = import ./eac/vendor.nix { inherit pkgs; };
   esp = config.boot.loader.efi.efiSysMountPoint;
+  limineEfi = "${esp}/${
+    if config.boot.loader.limine.efiInstallAsRemovable then "EFI/BOOT" else "EFI/limine"
+  }/BOOTX64.EFI";
 
   # Sync the vendor boot chain, kernel and initrd onto the ESP, and register
   # the firmware entry. Runs after Limine's own installer (see limine.nix).
@@ -25,6 +28,10 @@ let
     text = ''
       ESP=${lib.escapeShellArg esp}
       DIR="$ESP/EFI/eac"
+      force=0
+      if [ "''${1:-}" = "--force" ]; then
+        force=1
+      fi
       TOP=$(readlink -f /nix/var/nix/profiles/system/specialisation/eac)
       if [ ! -e "$TOP/kernel" ]; then
         echo "eac-install: no eac specialisation in the current generation" >&2
@@ -115,6 +122,7 @@ let
       # The eac specialisation must not be booted through Limine: that bypasses
       # shim/grub and the measured chain. Remove its generated menu block.
       LIMINE_CONF="$ESP/limine/limine.conf"
+      changed=0
       if [ -f "$LIMINE_CONF" ]; then
         awk '
           tolower($0) ~ /^\/+eac$/ { skip=1; next }
@@ -126,8 +134,41 @@ let
           rm -f "$LIMINE_CONF.tmp"
         else
           mv -f "$LIMINE_CONF.tmp" "$LIMINE_CONF"
+          changed=1
         fi
       fi
+
+      # Limine enrolled a BLAKE2b of limine.conf before this script removed
+      # the EAC entry. Rewriting it invalidates that hash, so Secure Boot
+      # panics with a config checksum mismatch. Re-enroll the stripped config
+      # and re-sign the loader.
+      ${lib.optionalString config.boot.loader.limine.secureBoot.enable ''
+        if { [ "$changed" = 1 ] || [ "$force" = 1 ]; } && [ -f ${lib.escapeShellArg limineEfi} ]; then
+          # Limine hashes the file's exact bytes (f->size), not a stripped
+          # string. Hash the rewritten file as-is, including its newline.
+          HASH=$(b2sum "$LIMINE_CONF" | cut -d' ' -f1)
+          # Start from a fresh unsigned copy. The installed EFI still carries
+          # the installer's signature over the pre-edit config; adding a new
+          # signature would leave that stale one in the image and fail
+          # verification.
+          install -m 0644 ${config.boot.loader.limine.package}/share/limine/BOOTX64.EFI ${lib.escapeShellArg limineEfi}
+          ${config.boot.loader.limine.package}/bin/limine enroll-config ${lib.escapeShellArg limineEfi} "$HASH"
+          rm -f ${lib.escapeShellArg (limineEfi + ".signed")}
+          ${pkgs.sbsigntool}/bin/sbsign \
+            --key /var/lib/sbctl/keys/db/db.key \
+            --cert /var/lib/sbctl/keys/db/db.pem \
+            --output ${lib.escapeShellArg (limineEfi + ".signed")} \
+            ${lib.escapeShellArg limineEfi}
+          mv -f ${lib.escapeShellArg (limineEfi + ".signed")} ${lib.escapeShellArg limineEfi}
+          if ! grep -a -F "$HASH" ${lib.escapeShellArg limineEfi} >/dev/null; then
+            echo "eac-install: limine config hash was not written to the EFI" >&2
+            exit 1
+          fi
+          ${pkgs.sbsigntool}/bin/sbverify \
+            --cert /var/lib/sbctl/keys/db/db.pem \
+            ${lib.escapeShellArg limineEfi}
+        fi
+      ''}
     '';
   };
 
@@ -259,6 +300,14 @@ in
     {
       # Boot NixOS on Bazzite's signed kernel.
       boot.kernelPackages = lib.mkForce vendor.linuxPackages;
+
+      # The vendor 615 NVIDIA driver crashes KWin's Wayland greeter on this
+      # machine (EGL/DRM abort), leaving graphical.target without a greeter.
+      # KWin's DRM color pipeline triggers these NVIDIA crashes; keep it off
+      # for this boot path too.
+      environment.sessionVariables.KWIN_DRM_USE_COLOR_PIPELINE = lib.mkForce "0";
+      # Use SDDM's X11 greeter here; the normal boot keeps the Wayland one.
+      services.displayManager.sddm.wayland.enable = lib.mkForce false;
 
       boot.kernelParams = lib.mkAfter [
         "lockdown=integrity"

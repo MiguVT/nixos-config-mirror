@@ -23,8 +23,22 @@
   };
   boot.loader.efi.canTouchEfiVariables = true;
 
-  # Keep the vendor EAC boot path in sync after Limine installs.
+  # Start the EAC path through its signed shim/GRUB chain from Limine too.
+  # This entry is part of the generated config, so it is covered by the
+  # enrolled config hash; no post-install edit is involved.
+  boot.loader.limine.extraEntries = ''
+    /NixOS EAC (GRUB)
+      protocol: efi
+      path: boot():/EFI/eac/shimx64.efi
+  '';
+
+  # Keep the vendor EAC boot path in sync after Limine installs. Fail the
+  # installation if this fails: a half-written EAC entry or a limine.conf edit
+  # without re-enrollment would leave the next boot broken.
   boot.loader.limine.extraInstallCommands = lib.mkAfter ''
-    ${config.system.build.eacInstall}/bin/eac-install || echo "warning: EAC boot files were not updated; run 'sudo eac-install'" >&2
+    if ! ${config.system.build.eacInstall}/bin/eac-install; then
+      echo "error: EAC boot files were not updated; fix 'sudo eac-install' before rebooting" >&2
+      exit 1
+    fi
   '';
 }
