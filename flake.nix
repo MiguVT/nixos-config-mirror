@@ -63,6 +63,11 @@
     # main; `nix flake update` picks up new releases.
     millennium.url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
 
+    larp-launcher = {
+      url = "git+https://git.miguvt.com/MiguVT/larp-launcher?ref=refs/tags/v1.0.2";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     mocktail.url = "github:komaruworld/mocktail";
 
     yapfast.url = "github:yapfast/yapfast";

@@ -259,6 +259,27 @@
         "type": "github"
       }
     },
+    "larp-launcher": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796835249,
+        "narHash": "sha256-tHfnQD8zJNT8EUuYMPizLI0gYjte57MquyxuHTCkipQ=",
+        "ref": "refs/tags/v1.0.2",
+        "rev": "84ef204efc26cc031eb7da73c7630c98a9391131",
+        "revCount": 9,
+        "type": "git",
+        "url": "https://git.miguvt.com/MiguVT/larp-launcher"
+      },
+      "original": {
+        "ref": "refs/tags/v1.0.2",
+        "type": "git",
+        "url": "https://git.miguvt.com/MiguVT/larp-launcher"
+      }
+    },
     "libnbtplusplus": {
       "flake": false,
       "locked": {
@@ -637,6 +658,7 @@
         "home-manager": "home-manager",
         "hytale-launcher-flake": "hytale-launcher-flake",
         "impeccable": "impeccable",
+        "larp-launcher": "larp-launcher",
         "millennium": "millennium",
         "mocktail": "mocktail",
         "nix-flatpak": "nix-flatpak",

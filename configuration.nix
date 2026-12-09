@@ -23,6 +23,7 @@
     ./modules/gaming/aurora.nix
     ./modules/gaming/creamlinux.nix
     ./modules/gaming/games.nix
+    ./modules/gaming/larp-launcher.nix
     ./modules/gaming/launchers.nix
     ./modules/gaming/macos.nix
     ./modules/gaming/minecraft.nix
