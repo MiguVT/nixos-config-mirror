@@ -59,10 +59,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Millennium (Steam client mod loader), per upstream docs. Tracks upstream
-    # main; `nix flake update` picks up new releases.
-    millennium.url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
-
     larp-launcher = {
       url = "git+https://git.miguvt.com/MiguVT/larp-launcher?ref=refs/tags/v1.0.2";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -126,9 +122,6 @@
 
               # Exposes pkgs.hytale-launcher (unfree; allowed via allowUnfreePredicate)
               inputs.hytale-launcher-flake.overlays.default
-
-              # Millennium (Steam client mod loader), per upstream docs
-              inputs.millennium.overlays.default
 
               # ALCOM (vrc-get), Gale, Pandora Launcher, Heroic and HydraLauncher
               # vendor aws-lc-sys, but nixpkgs' cargo-setup-hook forces

@@ -100,6 +100,7 @@
       "steam-original"
       "steam-run"
       "steam-unwrapped"
+      "steam-with-millennium"
       "unityhub"
       "corefonts"
       "vista-fonts"
