@@ -17,6 +17,7 @@
     ./modules/hardware/printer.nix
     ./modules/hardware/razer.nix
     ./modules/hardware/storage.nix
+    ./modules/hardware/valve-index.nix
 
     # Gaming
     ./modules/gaming/amethyst.nix

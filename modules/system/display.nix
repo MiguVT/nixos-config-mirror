@@ -31,10 +31,23 @@
   };
 
   environment.systemPackages = with pkgs; [
+    ddcutil
     plasma-panel-colorizer
     klassy
     kdePackages.qtstyleplugin-kvantum
   ];
+
+  # ddcutil 3.0.2 already has "VLV-Index HMD-37288" in its built-in ignore
+  # list. Keep the explicit model id as well: DDC/CI reads at I2C 0x37 make the
+  # Index firmware stop answering EDID reads, and this also covers PowerDevil's
+  # libddcutil path if the built-in list ever changes.
+  home-manager.users.miguvt.xdg.configFile."ddcutil/ddcutilrc".text = ''
+    [global]
+    options: --ignore-mmid VLV-Index_HMD-37288
+
+    [libddcutil]
+    options: --ignore-mmid VLV-Index_HMD-37288
+  '';
 
   environment.plasma6.excludePackages = with pkgs.kdePackages; [
     merkuro
