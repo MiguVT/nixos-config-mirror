@@ -25,14 +25,18 @@
       # EasyEffects keeps its live chain in mutable INI files under
       # ~/.config/easyeffects/db/ and rewrites them on exit, so they cannot be
       # read-only home-manager symlinks (the app would fail to save). Seed the
-      # tuned baseline once instead: on a fresh install the chain comes up
-      # exactly as tuned here, afterwards EasyEffects owns the files again.
+      # tuned baseline instead, one file at a time: anything already present is
+      # left alone, so GUI edits are never clobbered and a partially deleted
+      # state directory self-heals. See easyeffects-db/README.md.
       home.activation.easyeffectsSeed = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         db="$HOME/.config/easyeffects/db"
-        if [ ! -e "$db/easyeffectsrc" ]; then
-          ${pkgs.coreutils}/bin/mkdir -p "$db"
-          ${pkgs.coreutils}/bin/install -m 0644 ${./easyeffects-db}/* "$db/"
-        fi
+        ${pkgs.coreutils}/bin/mkdir -p "$db"
+        for f in ${./easyeffects-db}/*rc; do
+          b=$(basename "$f")
+          if [ ! -e "$db/$b" ]; then
+            ${pkgs.coreutils}/bin/install -m 0644 "$f" "$db/$b"
+          fi
+        done
       '';
     };
 
