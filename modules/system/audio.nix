@@ -24,6 +24,13 @@
       };
     };
 
+    # The graph is pinned to 48kHz, so every 44.1kHz source is resampled.
+    # PipeWire's default quality is 4/14, which is audible as slight aliasing
+    # on music. 10 is near-transparent and costs almost nothing on a 5950X.
+    # Keys must be literal dotted names: the config writer nests plain attrs.
+    extraConfig.client."10-resample"."stream.properties"."resample.quality" = 10;
+    extraConfig.pipewire-pulse."10-resample"."stream.properties"."resample.quality" = 10;
+
     wireplumber.extraConfig = {
       "10-disable-headset-profile-switch" = {
         "wireplumber.settings" = {
