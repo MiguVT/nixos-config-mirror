@@ -266,16 +266,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1796835249,
-        "narHash": "sha256-tHfnQD8zJNT8EUuYMPizLI0gYjte57MquyxuHTCkipQ=",
-        "ref": "refs/tags/v1.0.2",
-        "rev": "84ef204efc26cc031eb7da73c7630c98a9391131",
-        "revCount": 9,
+        "lastModified": 1796841414,
+        "narHash": "sha256-UkihgBQPUOFy6XIFwlDux3K8APNymeFK0Wu4f1iCR24=",
+        "ref": "refs/heads/main",
+        "rev": "e0dc035404551ee3f41948381ff3a7653a3bfa86",
+        "revCount": 16,
         "type": "git",
         "url": "https://git.miguvt.com/MiguVT/larp-launcher"
       },
       "original": {
-        "ref": "refs/tags/v1.0.2",
         "type": "git",
         "url": "https://git.miguvt.com/MiguVT/larp-launcher"
       }

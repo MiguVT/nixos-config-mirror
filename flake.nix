@@ -60,7 +60,7 @@
     };
 
     larp-launcher = {
-      url = "git+https://git.miguvt.com/MiguVT/larp-launcher?ref=refs/tags/v1.0.2";
+      url = "git+https://git.miguvt.com/MiguVT/larp-launcher";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
