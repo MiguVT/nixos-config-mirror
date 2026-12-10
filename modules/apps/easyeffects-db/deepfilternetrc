@@ -1,0 +1,5 @@
+[sie][DeepFilterNet#0]
+attenuationLimit=30
+bypass=false
+minProcessingThreshold=-60
+postFilterBeta=0

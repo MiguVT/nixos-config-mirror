@@ -1,0 +1,7 @@
+[sie][Gate#0]
+attack=5
+bypass=true
+curveThreshold=-46
+reduction=-12
+release=250
+sidechainReactivity=5
