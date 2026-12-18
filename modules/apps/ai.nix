@@ -279,6 +279,16 @@ in
                 "${thunderbirdMcp}/lib/thunderbird-mcp/mcp-bridge.cjs"
               ];
             };
+            "roblox-mcp" = {
+              "type" = "local";
+              "enabled" = true;
+              # Local checkout; build with `npm install` + `npm run build`.
+              "command" = [
+                "/mnt/data/OwnCloud/Projects/bobloxcripting/mcp/dist/roblox-mcp-adapter"
+                "--server-name"
+                "roblox-mcp"
+              ];
+            };
           };
         };
 
