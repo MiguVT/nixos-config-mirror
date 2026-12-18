@@ -27,11 +27,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796511341,
-        "narHash": "sha256-PH5XNuj4TTThtkDNfgva9sqPfAtfIfIOzKDJYNPgbHc=",
+        "lastModified": 1797614610,
+        "narHash": "sha256-mnLM7LvuIdR7sJA2XFy5saTqo+D8/u4F2zcYVNuow5M=",
         "ref": "refs/heads/main",
-        "rev": "c1f49ffb74a3370beb7e187a1776b583569b4095",
-        "revCount": 54,
+        "rev": "a6c3c7cf59b49c3e6a60b237a195e7fecd7697d6",
+        "revCount": 56,
         "type": "git",
         "url": "https://git.miguvt.com/MiguVT/Briar"
       },
