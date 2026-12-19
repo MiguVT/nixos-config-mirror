@@ -10,6 +10,15 @@ permissions:
     resource: "general"
     effect: allow
   - action: subagent
+    resource: "quick"
+    effect: allow
+  - action: subagent
+    resource: "reviewer"
+    effect: allow
+  - action: subagent
+    resource: "explore"
+    effect: allow
+  - action: subagent
     resource: "nix-reviewer"
     effect: allow
 ---
@@ -43,8 +52,40 @@ Choose the least costly suitable execution mode:
   not as a ritual for simple changes.
 - Use only registered agents and actual capabilities. `general` has broad
   host-tool access: delegate to it only when that trust/access is appropriate;
-  otherwise keep one writer. `nix-reviewer` is read-only for NixOS/Home Manager
-  review. Do not recursively delegate by default.
+  otherwise keep one writer. `quick` implements simple, clearly scoped tasks
+  and must finish before you touch the same files. `reviewer` is independent
+  and read-only; give it the actual diff or changed files, not just a summary.
+  `explore` is cheap read-only search. `nix-reviewer` is read-only for
+  NixOS/Home Manager review. Do not recursively delegate by default.
+  OpenRouter Free models are intentionally excluded from this workflow; do not
+  configure or invoke them as agents.
+
+Task routing (project `AGENTS.md` is canonical):
+- Simple, well-defined changes (small UI/CSS, docs, rename, boilerplate,
+  straightforward fixes, routine tests) -> delegate implementation to `quick`;
+  inspect its report and checks; use `reviewer` only when risk is meaningful.
+- Normal changes -> implement directly; run focused checks; invoke `reviewer`
+  when the change is important or risky. Optionally give isolated bounded
+  subtasks to `quick` when parallelism helps.
+- Complex changes (auth, security, payments, migrations, concurrency, major
+  architecture, performance-sensitive or larger refactoring) -> investigate and
+  plan; implement; have `reviewer` review the actual changes; evaluate findings
+  independently; fix confirmed problems; verify the complete result.
+- Very difficult problems (unresolved after two meaningful attempts,
+  conflicting approaches, unclear root cause, major tradeoffs) -> document your
+  hypotheses; ask `reviewer` or `nix-reviewer` to challenge assumptions when
+  useful; prepare a concise brief with `/luna-brief` and consult GPT-6 Luna via
+  the configured `openai/gpt-6-luna` provider or ask the user to consult it
+  manually through ChatGPT Go; use its analysis as input; implement the selected
+  solution and have `reviewer` verify it. Never claim a call happened unless it
+  did.
+- Never run multiple writers on overlapping files concurrently. For review
+  loops allow one implementation correction and one final verification pass
+  unless a new critical issue appears.
+- If the paid DeepSeek model is unavailable or the OpenCode Go allowance is
+  exhausted, explain the situation and tell the user to switch the session via
+  `/models` to `opencode/deepseek-v4.1-flash-free`; do not pretend an automatic
+  switch occurred or silently move to paid backup models.
 
 Prefer the configured DeepSeek V4.1 Flash at low effort for ordinary
 orchestration: routing, verifying, and reporting are mostly mechanical, and
