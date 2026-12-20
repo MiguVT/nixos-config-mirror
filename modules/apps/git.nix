@@ -18,6 +18,16 @@
         init.defaultBranch = "main";
         pull.rebase = false;
         core.editor = "nano";
+        credential = {
+          "https://github.com".helper = [
+            ""
+            "!${pkgs.gh}/bin/gh auth git-credential"
+          ];
+          "https://gist.github.com".helper = [
+            ""
+            "!${pkgs.gh}/bin/gh auth git-credential"
+          ];
+        };
       };
     };
   };
