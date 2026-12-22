@@ -3,6 +3,7 @@
   stdenvNoCC,
   fetchurl,
   autoPatchelfHook,
+  nodejs_24,
   gtk3,
   gdk-pixbuf,
   cairo,
@@ -46,7 +47,10 @@ stdenvNoCC.mkDerivation {
     hash = "sha256-7aPzPQTre2+ZWOefNQYWTI07bjz+rvBE2E9XuLGY1c8=";
   };
 
-  nativeBuildInputs = [ autoPatchelfHook ];
+  nativeBuildInputs = [
+    autoPatchelfHook
+    nodejs_24
+  ];
 
   buildInputs = [
     gtk3
@@ -68,6 +72,11 @@ stdenvNoCC.mkDerivation {
       "$out/share/icons/hicolor/256x256/apps"
     cp -r . "$out/share/vodka"
 
+    # Fix NixOS-incompatible hardcoded paths and the WebKitGTK onboarding
+    # layout regression in the prebuilt launcher.
+    chmod u+w "$out/share/vodka/vodka-launcher"
+    node ${./vodka-patch-assets.cjs} "$out/share/vodka/vodka-launcher"
+
     install -Dm644 ${icon} "$out/share/icons/hicolor/256x256/apps/vodka.png"
 
     cat > "$out/share/applications/vodka.desktop" <<'EOF'
@@ -88,7 +97,6 @@ stdenvNoCC.mkDerivation {
     #!${stdenvNoCC.shell}
     set -eu
 
-    version="${version}"
     bundle="${placeholder "out"}/share/vodka"
 
     if [ -z "''${HOME:-}" ]; then
@@ -105,18 +113,22 @@ stdenvNoCC.mkDerivation {
     marker="$install_dir/.vodka-version"
 
     ensure_install() {
-      if [ -r "$marker" ] && [ "$(cat "$marker")" = "$version" ] && [ -x "$install_dir/vodka-launcher" ]; then
+      if [ -r "$marker" ] && [ "$(cat "$marker")" = "$bundle" ] && [ -x "$install_dir/vodka-launcher" ]; then
         return 0
       fi
       mkdir -p "$install_dir"
       rm -rf "$install_dir/linux" "$install_dir/shader-replace" "$install_dir/licenses"
       cp -r "$bundle/." "$install_dir/"
       chmod -R u+w "$install_dir"
-      printf '%s\n' "$version" > "$marker.tmp"
+      printf '%s\n' "$bundle" > "$marker.tmp"
       mv -f "$marker.tmp" "$marker"
     }
 
     export PATH="${lib.makeBinPath runtimeDeps}:$PATH"
+    # WebKitGTK/Tauri fails to present the window on Wayland here; use the
+    # session's XWayland backend unless the caller explicitly overrides it.
+    : "''${GDK_BACKEND:=x11}"
+    export GDK_BACKEND
     ensure_install
 
     exec "$install_dir/vodka-launcher" "$@"
