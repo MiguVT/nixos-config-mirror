@@ -13,14 +13,17 @@
     # EasyEffects (DeepFilterNet) must finish inside one graph cycle. PipeWire
     # otherwise renegotiates the quantum when clients ask for different
     # latencies, and every renegotiation can glitch the chain. Pin it.
-    # 1024 frames @48kHz = 21.3ms: measured clean with 32 busy loops + a
-    # transient-heavy signal at 256/512/1024, so this keeps real margin while
-    # staying low-latency. Raise to 2048 only if a stutter ever appears.
+    # 512 frames @48kHz = 10.7ms per buffer hop. The mic path crosses several
+    # hops (Wave 3 -> EasyEffects Source -> app), so the old 1024 (21.3ms) added
+    # ~200ms once Bluetooth LDAC output was involved. 256/512/1024 were all
+    # measured clean with 32 busy loops + a transient-heavy signal; 512 keeps
+    # half the latency with margin. Go to 256 for another ~5ms per hop, or 2048
+    # only if a stutter ever appears.
     extraConfig.pipewire."10-clock" = {
       "context.properties" = {
-        "default.clock.quantum" = 1024;
-        "default.clock.min-quantum" = 1024;
-        "default.clock.max-quantum" = 1024;
+        "default.clock.quantum" = 512;
+        "default.clock.min-quantum" = 512;
+        "default.clock.max-quantum" = 512;
       };
     };
 
