@@ -49,12 +49,33 @@
     pkgs.xrizer
     # Overlay: see and launch the desktop from inside VR
     pkgs.wayvr
+    # Kiosk compositor for running app windows in dedicated Wayland sessions
+    pkgs.cage
+    # Rootless XWayland for Wayland sessions (WayVR/cage X11 apps)
+    pkgs.xwayland-satellite
     # Room-boundary overlay for OpenXR; wraps the lovr engine, so keep both in the closure
     pkgs.lovr-playspace
     pkgs.lovr
     # Power base stations on/off over Bluetooth
     pkgs.lighthouse-steamvr
   ];
+
+  # Run WayVR as a user service bound to Monado: it starts with Monado,
+  # stops/restarts with it, and stays in the user session with Wayland/PipeWire
+  # access. Start/stop it manually with systemctl --user start/stop wayvr.
+  home-manager.users.miguvt.systemd.user.services.wayvr = {
+    Unit = {
+      Description = "WayVR OpenXR overlay";
+      After = [ "monado.service" ];
+      BindsTo = [ "monado.service" ];
+    };
+    Service = {
+      ExecStart = "${pkgs.wayvr}/bin/wayvr";
+      Restart = "on-failure";
+      RestartSec = 2;
+    };
+    Install.WantedBy = [ "monado.service" ];
+  };
 
   # VR/RTSP compat tool for Steam (list-appends with steam.nix's extraCompatPackages)
   programs.steam.extraCompatPackages = [ pkgs.proton-rtsp-bin ];
