@@ -2,10 +2,10 @@
 
 let
   pname = "vrcx-0";
-  version = "2.34.0";
+  version = "2.37.0";
   src = pkgs.fetchurl {
     url = "https://github.com/Map1en/VRCX-0/releases/download/v${version}/VRCX-0_${version}_linux_x86_64.AppImage";
-    hash = "sha256-JiVGuIlRFeddMM0FHo9Ope5XbaXGqtEgG+ce2ctmE7s=";
+    hash = "sha256-V2Y7V4i1cfujES3LqkW6Icqq3UUcz8tx/YZPgLkYtqg=";
   };
   # Unpacked AppImage, used to pull out the desktop entry and icons.
   contents = pkgs.appimageTools.extract { inherit pname version src; };
