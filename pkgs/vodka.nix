@@ -11,6 +11,7 @@
   dbus,
   libsoup_3,
   webkitgtk_4_1,
+  gsettings-desktop-schemas,
   bash,
   coreutils,
   gnugrep,
@@ -32,6 +33,14 @@ let
     xdg-utils
     umu-launcher
   ];
+
+  gsettingsSchemaDirs = lib.concatStringsSep ":" (
+    map (package: glib.getSchemaPath package) [
+      gsettings-desktop-schemas
+      gtk3
+      webkitgtk_4_1
+    ]
+  );
 
   icon = fetchurl {
     url = "https://raw.githubusercontent.com/skuza-oss/vodka/v${version}/launcher/src-tauri/icons/icon.png";
@@ -125,6 +134,8 @@ stdenvNoCC.mkDerivation {
     }
 
     export PATH="${lib.makeBinPath runtimeDeps}:$PATH"
+    # GTK/WebKitGTK need their GSettings schemas outside a desktop profile.
+    export GSETTINGS_SCHEMA_DIR="${gsettingsSchemaDirs}''${GSETTINGS_SCHEMA_DIR:+:$GSETTINGS_SCHEMA_DIR}"
     # WebKitGTK/Tauri fails to present the window on Wayland here; use the
     # session's XWayland backend unless the caller explicitly overrides it.
     : "''${GDK_BACKEND:=x11}"
