@@ -282,6 +282,10 @@ in
       enable = true;
 
       profiles.default = {
+        # Keep settings.json writable so VSCodium can save changes instead of
+        # following a read-only Home Manager symlink into the Nix store.
+        mutableUserSettings = true;
+
         extensions = openVSXExtensions;
 
         userSettings = {
