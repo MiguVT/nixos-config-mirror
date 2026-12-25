@@ -145,6 +145,7 @@ in
 
         - Be token-efficient: targeted searches and partial reads before full-file reads; do not re-read unchanged files or dump large logs/JSON.
         - Keep responses concise: implement directly, brief narration, short final summaries; no unsolicited documentation or code dumps.
+        - Write naturally: simple, direct English in every reply and every file you write (docs, README, comments, UI copy, commits, PRs). No AI clichés, hype, filler or over-formatting. Avoid em dashes; plain hyphens are fine. See "Writing style" below.
         - Make minimal correct changes; run focused checks (targeted tests/build of touched packages) before broader suites.
         - New unrelated task → suggest a new session instead of growing the current one.
         - Never disable certificate/TLS verification or bypass security controls to make something work.
@@ -155,6 +156,25 @@ in
         Global OpenCode configuration owns reusable agents, model selection, delegation strategy, review standards, fallback procedures, and general engineering principles. Project `AGENTS.md` files own repository-specific technology, architecture, conventions, dependencies, commands, tests, security requirements, and deployment procedures. Project instructions may narrow these rules but must not weaken security or safety requirements. Do not duplicate global agent definitions in a project unless the repository genuinely needs an override; use global `/adapt-project` to reconcile a repository with this setup.
 
         Global configuration is declaratively managed from `/etc/nixos/modules/apps/ai.nix` and materialized under `~/.config/opencode/`. Do not edit generated Nix store symlinks by hand.
+
+        ## Writing style (all projects)
+
+        Default for every reply and for all text written into files: README, docs, comments, commit messages, PR text, UI copy and chat replies. Write like a person, not a model.
+
+        - Start with the point. Cut intros, empty framing and filler endings.
+        - Cut clichés and inflated words: seamless, robust, leverage, delve, cutting-edge, passionate, "it's not just X, it's Y", "the result? ...".
+        - Say what happened. Cut fake significance ("highlighting the need...") and stock transitions (moreover, furthermore, in conclusion).
+        - Don't repeat an idea in fancier words. Every paragraph adds something.
+        - No robot patterns: antithesis and negative parallelism, rule of three, em-dash crutches, setup/payoff and summary beats, parallel sentence shapes in one paragraph, filler intensifiers (genuinely, really, truly, actually, very, literally), corporate verbs (leverage, underscore, reflect, foster, facilitate, empower, elevate), nominalizations, empty hedging, performed enthusiasm.
+        - Concrete over generic: name the real tool, project or example.
+        - Natural rhythm: mix sentence lengths, write for the spoken voice. No forced slang, fake typos or random asides.
+        - Honest tone: no hype, no unearned superlatives, no friendly performance. Opinions and jokes only if they are the user's.
+        - Avoid em dashes; plain hyphens (-), vertical bars (|), colons or a normal sentence break are fine when they read cleanly. Light formatting: fewer headings, bold, parentheses and dividers. Keep existing links, badges, tables and HTML. Emoji only when the existing format uses them. Don't add extra lines or split simple ideas unless it helps clarity.
+        - Never invent facts, links, anecdotes, projects or numbers. If something is unknown, leave it out or ask.
+        - Small diffs by default: change wording, not structure, unless the user asks for a rewrite.
+        - Reply in the language the user uses (usually Spanish). Project files stay in English unless asked otherwise.
+        - Read the result twice before finishing: fix anything that slid back into AI prose.
+        - This is the default for normal work. The `simplifier` primary mode exists only to fix existing text that needs it; do not switch to it for ordinary tasks.
 
         ## Multi-model engineering workflow
 
