@@ -46,6 +46,16 @@ let
     url = "https://raw.githubusercontent.com/skuza-oss/vodka/v${version}/launcher/src-tauri/icons/icon.png";
     hash = "sha256-J3+ZNryxJQPZFwKmbb5y61kgjLR4NAGwSqKitZpm49o=";
   };
+
+  # Microsoft Windows SDK x64 D3DCompiler_47, matching the exact cabinet and
+  # DLL checksums in linux/common.sh. VODKA normally downloads it on demand;
+  # bundle it so the launcher preflight works without a runtime download.
+  microsoftSdkCab = fetchurl {
+    url = "https://download.microsoft.com/download/38ab8f6d-3676-4860-ae84-3361308b9d7f/KIT_BUNDLE_WINDOWSSDK_MEDIACREATION/Installers/61d57a7a82309cd161a854a6f4619e52.cab";
+    hash = "sha256-2VHx7vwFFkPtKKC6i+6AQJe7nW5+4wnVwb4E+CcsBIY=";
+  };
+  sdkCompilerMember = "fil3585cb2ea5db13cc0838f8d06b5c9679";
+  compilerSha256 = "3e56c1a0867aa04cbca948b3664fcac5d51275865cd044a45a3fd6ce636ee914";
 in
 stdenvNoCC.mkDerivation {
   pname = "vodka";
@@ -58,6 +68,7 @@ stdenvNoCC.mkDerivation {
 
   nativeBuildInputs = [
     autoPatchelfHook
+    cabextract
     nodejs_24
   ];
 
@@ -80,6 +91,13 @@ stdenvNoCC.mkDerivation {
     mkdir -p "$out/share/vodka" "$out/bin" "$out/share/applications" \
       "$out/share/icons/hicolor/256x256/apps"
     cp -r . "$out/share/vodka"
+
+    # VODKA's setup preflight requires Microsoft's D3DCompiler_47 next to
+    # vodka.exe unless it is already installed in the Wine prefix. Bundle the
+    # verified SDK DLL here instead of relying on setup --install-compiler.
+    cabextract -q -L -F ${sdkCompilerMember} -d "$out/share/vodka" ${microsoftSdkCab}
+    mv "$out/share/vodka/${sdkCompilerMember}" "$out/share/vodka/d3dcompiler_47.dll"
+    echo "${compilerSha256}  $out/share/vodka/d3dcompiler_47.dll" | sha256sum -c -
 
     # Fix NixOS-incompatible hardcoded paths and the WebKitGTK onboarding
     # layout regression in the prebuilt launcher.
