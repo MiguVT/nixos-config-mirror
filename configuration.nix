@@ -28,6 +28,7 @@
     ./modules/gaming/launchers.nix
     ./modules/gaming/macos.nix
     ./modules/gaming/minecraft.nix
+    ./modules/gaming/pengvin.nix
     ./modules/gaming/roblox.nix
     ./modules/gaming/steam.nix
     ./modules/gaming/sunshine.nix
@@ -36,6 +37,7 @@
     ./modules/gaming/vrcx0.nix
     ./modules/gaming/vr.nix
     ./modules/gaming/vodka.nix
+    ./modules/gaming/waydroid.nix
     ./modules/gaming/xbox.nix
 
     # System

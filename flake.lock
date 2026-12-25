@@ -579,6 +579,28 @@
         "type": "github"
       }
     },
+    "pengvin": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay_2"
+      },
+      "locked": {
+        "lastModified": 1798157822,
+        "narHash": "sha256-6/H5FaHRVqfdfFWOl4EugcFtak/BPTi9HhQieeU6tUk=",
+        "ref": "refs/namespaces/z6MkkqggdCL9gzKmDcrEYVjT4NW5TbB8E6jmkrnW34sj9oih/refs/heads/unstable",
+        "rev": "2624579802d7e7a4bbd5a9f135507a206ea803e3",
+        "revCount": 127,
+        "type": "git",
+        "url": "https://iris.radicle.xyz/z2K8fticzSEZb5PF9YDFk2GHY3V3b.git"
+      },
+      "original": {
+        "ref": "refs/namespaces/z6MkkqggdCL9gzKmDcrEYVjT4NW5TbB8E6jmkrnW34sj9oih/refs/heads/unstable",
+        "type": "git",
+        "url": "https://iris.radicle.xyz/z2K8fticzSEZb5PF9YDFk2GHY3V3b.git"
+      }
+    },
     "root": {
       "inputs": {
         "amethyst": "amethyst",
@@ -595,11 +617,13 @@
         "nixpkgs": "nixpkgs_4",
         "nixpkgs-stable": "nixpkgs-stable",
         "nixpkgs-xr": "nixpkgs-xr",
+        "pengvin": "pengvin",
         "sone": "sone",
         "sops-nix": "sops-nix",
         "spout2pw": "spout2pw",
         "vicinae": "vicinae",
         "vicinae-extensions": "vicinae-extensions",
+        "waydroid-nvidia-nix": "waydroid-nvidia-nix",
         "yapfast": "yapfast"
       }
     },
@@ -625,6 +649,27 @@
       }
     },
     "rust-overlay_2": {
+      "inputs": {
+        "nixpkgs": [
+          "pengvin",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797093872,
+        "narHash": "sha256-qGbmxE1eJOYSeCiJwKjpc6Szh4Fn/G4E13Gd55hGqew=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "4e81a34ecf6f8bb19dd28a404b2682af0ae7f6f3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "rust-overlay_3": {
       "inputs": {
         "nixpkgs": [
           "yapfast",
@@ -912,10 +957,49 @@
         "type": "github"
       }
     },
+    "waydroid-nvidia-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "wnv-src": "wnv-src"
+      },
+      "locked": {
+        "lastModified": 1797965708,
+        "narHash": "sha256-EDFXSMPoBaakqFNo095TXQR05QBWWvwceFQdLn9v/9c=",
+        "owner": "endoze",
+        "repo": "waydroid-nvidia-nix",
+        "rev": "3157a5ab35e6fd7ef8cf77fea10d57fb9dad174b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "endoze",
+        "ref": "update/v0.4.0",
+        "repo": "waydroid-nvidia-nix",
+        "type": "github"
+      }
+    },
+    "wnv-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796510947,
+        "narHash": "sha256-l/EPBmGjZ5Vuaz88ZD5bwWiiso7/Gx5iEN7NF8YJXkI=",
+        "owner": "Shiro836",
+        "repo": "waydroid-nvidia",
+        "rev": "08dbccf378d0a24e6e56dc9d406a87c39c6e38c3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Shiro836",
+        "ref": "v0.4.0",
+        "repo": "waydroid-nvidia",
+        "type": "github"
+      }
+    },
     "yapfast": {
       "inputs": {
         "nixpkgs": "nixpkgs_7",
-        "rust-overlay": "rust-overlay_2"
+        "rust-overlay": "rust-overlay_3"
       },
       "locked": {
         "lastModified": 1797643289,

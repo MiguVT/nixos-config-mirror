@@ -1,6 +1,11 @@
 { config, pkgs, ... }:
 
 {
+  # Expose the NVIDIA Vulkan ICD where tools that do not know NixOS's
+  # /run/opengl-driver path can find it (PengVIn looks in /etc/vulkan/icd.d).
+  environment.etc."vulkan/icd.d/nvidia_icd.json".source =
+    "${config.hardware.nvidia.package}/share/vulkan/icd.d/nvidia_icd.json";
+
   # Set system-wide environment variables
   environment.sessionVariables = {
     # Expands global NVIDIA shader cache size to 100GB (100 * 1024 * 1024 * 1024 bytes)

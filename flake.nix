@@ -34,7 +34,26 @@
     # VR
     nixpkgs-xr.url = "github:nix-community/nixpkgs-xr";
 
+    # Android in an LXC container with NVIDIA GPU acceleration (Waydroid +
+    # Shiro836/waydroid-nvidia patches, packaged for NixOS). Upstream main
+    # still pins waydroid-nvidia v0.2.0, which has no nvidia-prolapse ABI
+    # profile for the NVIDIA 620 driver nixos-unstable ships (the gate fails
+    # with "no exact public ABI profile"). endoze's update/v0.4.0 branch is
+    # the same packaging bumped to v0.4.0 (driver 620.85.02 profile included).
+    waydroid-nvidia-nix = {
+      url = "github:endoze/waydroid-nvidia-nix?ref=update/v0.4.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Gaming
+    # PengVIn (Radicle project PengVIn). The seed only exposes the canonical
+    # main branch at top level, so the unstable branch is fetched from the
+    # delegate's namespace.
+    pengvin = {
+      url = "git+https://iris.radicle.xyz/z2K8fticzSEZb5PF9YDFk2GHY3V3b.git?ref=refs/namespaces/z6MkkqggdCL9gzKmDcrEYVjT4NW5TbB8E6jmkrnW34sj9oih/refs/heads/unstable";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     briar = {
       url = "git+https://git.miguvt.com/MiguVT/Briar";
       inputs.nixpkgs.follows = "nixpkgs";
