@@ -1,5 +1,6 @@
 {
   inputs,
+  lib,
   pkgs,
   ...
 }:
@@ -12,6 +13,20 @@ let
     exec = "marmalade";
     categories = [ "AudioVideo" ];
   };
+
+  # OBS profile must exist in ~/.config/obs-studio/basic/profiles with the same name.
+  obsProfile =
+    profile:
+    pkgs.makeDesktopItem {
+      name = "obs-${lib.toLower profile}";
+      desktopName = "OBS (${profile})";
+      exec = ''obs --profile "${profile}"'';
+      icon = "com.obsproject.Studio";
+      categories = [
+        "AudioVideo"
+        "Video"
+      ];
+    };
 in
 {
   programs.obs-studio = {
@@ -41,6 +56,8 @@ in
     inputs.spout2pw.packages.${pkgs.stdenv.hostPlatform.system}.spout2pw
     marmalade
     marmaladeDesktopItem
+    (obsProfile "MediaMTX")
+    (obsProfile "Streaming")
   ];
 
   # Grant the logged-in desktop user access to Elgato Stream Deck (USB + HID)

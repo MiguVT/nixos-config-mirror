@@ -18,4 +18,12 @@
     mode = "0400";
     restartUnits = [ "llama-server.service" ];
   };
+
+  # ArchiSteamFarm web UI/IPC password (consumed by services.archisteamfarm)
+  sops.secrets."asf_ipc_password" = {
+    owner = "archisteamfarm";
+    group = "archisteamfarm";
+    mode = "0400";
+    restartUnits = [ "archisteamfarm.service" ];
+  };
 }

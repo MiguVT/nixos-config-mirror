@@ -3,6 +3,9 @@
 let
   # Local Roblox Executor MCP checkout; built from source inside the repo.
   robloxMcpRoot = "/mnt/data/OwnCloud/Projects/bobloxcripting/mcp";
+
+  # Packaged so autoPatchelfHook can patch the prebuilt ELF interpreter and libs.
+  tovek = pkgs.callPackage ../../pkgs/tovek.nix { };
 in
 {
   services.flatpak.packages = [
@@ -18,13 +21,33 @@ in
     # Pinned via flake.lock; see inputs.mocktail and inputs.briar in flake.nix.
     inputs.mocktail.packages.${pkgs.stdenv.hostPlatform.system}.default
     inputs.briar.packages.${pkgs.stdenv.hostPlatform.system}.default
+    # Exposes luau-lifter for CLI use alongside the web-server service below.
+    tovek
   ];
+
+  # Local Tovek web-server decompiler backend, started at login.
+  home-manager.users.miguvt.systemd.user.services.tovek = {
+    Unit = {
+      Description = "Tovek Luau decompiler web server";
+      After = [ "network.target" ];
+    };
+    Service = {
+      ExecStart = "${tovek}/bin/web-server";
+      Restart = "on-failure";
+      RestartSec = 2;
+    };
+    Install.WantedBy = [ "default.target" ];
+  };
 
   # Shared Roblox MCP background core; started at login and reused by harness adapters.
   home-manager.users.miguvt.systemd.user.services.roblox-mcp = {
     Unit = {
       Description = "Roblox MCP background core";
-      After = [ "network.target" ];
+      After = [
+        "network.target"
+        "tovek.service"
+      ];
+      Wants = [ "tovek.service" ];
       RequiresMountsFor = [ robloxMcpRoot ];
     };
     Service = {

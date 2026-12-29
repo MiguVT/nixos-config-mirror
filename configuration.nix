@@ -61,6 +61,7 @@
     # Applications
     ./modules/apps/ai.nix
     ./modules/apps/alcom.nix
+    ./modules/apps/archisteamfarm.nix
     ./modules/apps/archive.nix
     ./modules/apps/audio.nix
     ./modules/apps/davinci.nix
