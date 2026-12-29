@@ -36,7 +36,10 @@
     ./modules/gaming/vrcnext.nix
     ./modules/gaming/vrcx0.nix
     ./modules/gaming/vr.nix
-    ./modules/gaming/vodka.nix
+    # Disabled: upstream skuza-oss/vodka is blocked on GitHub (DMCA), so the
+    # icon and release tarball cannot be fetched. Re-enable when a fork or
+    # mirror exists.
+    # ./modules/gaming/vodka.nix
     ./modules/gaming/waydroid.nix
     ./modules/gaming/xbox.nix
 
