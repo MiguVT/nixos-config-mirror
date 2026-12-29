@@ -2,26 +2,27 @@
 
 let
   pname = "vrcx-0";
-  version = "2.37.0";
+  version = "2.38.0";
   src = pkgs.fetchurl {
     url = "https://github.com/Map1en/VRCX-0/releases/download/v${version}/VRCX-0_${version}_linux_x86_64.AppImage";
-    hash = "sha256-V2Y7V4i1cfujES3LqkW6Icqq3UUcz8tx/YZPgLkYtqg=";
+    hash = "sha256-0Weyq/Ed9C/z+PAUwu/Hqy6TOaueFfF9/x6w2j0zAWU=";
   };
   # Unpacked AppImage, used to pull out the desktop entry and icons.
   contents = pkgs.appimageTools.extract { inherit pname version src; };
   vrcx0 = pkgs.appimageTools.wrapType2 {
     inherit pname version src;
-    extraPkgs = pkgs: with pkgs; [
-      gtk3
-      glib
-      webkitgtk_4_1
-      libgcrypt
-      libgpg-error
-      gst_all_1.gstreamer
-      gst_all_1.gst-plugins-base
-      gst_all_1.gst-plugins-good
-      gst_all_1.gst-plugins-bad
-    ];
+    extraPkgs =
+      pkgs: with pkgs; [
+        gtk3
+        glib
+        webkitgtk_4_1
+        libgcrypt
+        libgpg-error
+        gst_all_1.gstreamer
+        gst_all_1.gst-plugins-base
+        gst_all_1.gst-plugins-good
+        gst_all_1.gst-plugins-bad
+      ];
     # Desktop entry and icon come from the AppImage itself. The upstream
     # entry ships an empty Categories and Exec pointing at the AppRun
     # convention, so both are patched to fit the wrapped package.
