@@ -4,7 +4,6 @@
   inputs = {
     # Core
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.11";
 
     home-manager = {
       url = "github:nix-community/home-manager";
@@ -61,11 +60,6 @@
 
     butter.url = "github:microlift/butter";
 
-    amethyst = {
-      url = "github:ChrisDKN/Amethyst-Mod-Manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     creamlinux-installer = {
       url = "github:Novattz/creamlinux-installer";
       flake = false;
@@ -84,14 +78,6 @@
     };
 
     mocktail.url = "github:komaruworld/mocktail";
-
-    yapfast.url = "github:yapfast/yapfast";
-
-    # Temporary Sone pin for upstream UI rendering fixes not yet in nixpkgs.
-    sone = {
-      url = "github:lullabyX/sone/8ea067dc65ada8f8b4a361bddcacd733d2b59b9d";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
 
     spout2pw = {
       url = "git+https://github.com/tasokait/spout2pw.git?rev=a9e4fce86b6d8790f6c35a9f2a64c3702f278647&submodules=1";
@@ -132,35 +118,19 @@
         modules = [
           { nixpkgs.hostPlatform = "x86_64-linux"; }
 
-          # Overlay exposing pkgs.stable globally
           {
             nixpkgs.overlays = [
-              (_final: _prev: {
-                stable = inputs.nixpkgs-stable.legacyPackages."x86_64-linux";
-              })
-
               # Exposes pkgs.hytale-launcher (unfree; allowed via allowUnfreePredicate)
               inputs.hytale-launcher-flake.overlays.default
 
-              # ALCOM (vrc-get), Gale, Pandora Launcher, Heroic and HydraLauncher
-              # vendor aws-lc-sys, but nixpkgs' cargo-setup-hook forces
-              # AWS_LC_SYS_USE_SYSTEM=1 (system AWS-LC), which isn't available
-              # in the sandbox. Opt out so aws-lc-sys builds from source.
+              # basalt-monado's roslz4 calls LZ4_compress_limitedOutput, which
+              # lz4 1.11 removed. LZ4_compress_default has the same signature.
               (_final: _prev: {
-                alcom = _prev.alcom.overrideAttrs (old: {
-                  dontCargoUseSystemLibs = true;
-                });
-                gale = _prev.gale.overrideAttrs (old: {
-                  dontCargoUseSystemLibs = true;
-                });
-                pandora-launcher-unwrapped = _prev.pandora-launcher-unwrapped.overrideAttrs (old: {
-                  dontCargoUseSystemLibs = true;
-                });
-                heroic = _prev.heroic.overrideAttrs (old: {
-                  dontCargoUseSystemLibs = true;
-                });
-                hydralauncher = _prev.hydralauncher.overrideAttrs (old: {
-                  dontCargoUseSystemLibs = true;
+                basalt-monado = _prev.basalt-monado.overrideAttrs (old: {
+                  postPatch = (old.postPatch or "") + ''
+                    substituteInPlace thirdparty/ros/ros_comm/utilities/roslz4/src/lz4s.c \
+                      --replace-fail LZ4_compress_limitedOutput LZ4_compress_default
+                  '';
                 });
               })
             ];

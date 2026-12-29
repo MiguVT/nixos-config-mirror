@@ -1,7 +1,7 @@
 { ... }:
 
 {
-  home-manager.users.miguvt = { pkgs, inputs, ... }: {
+  home-manager.users.miguvt = { pkgs, ... }: {
     home.packages = with pkgs; [
       vesktop
       ayugram-desktop
@@ -9,9 +9,6 @@
       mumble
       chatterino2
       rustdesk
-
-      # Discord-only yapfast; not in nixpkgs, built from upstream flake.
-      inputs.yapfast.packages.${pkgs.stdenv.hostPlatform.system}.yapfast
     ];
   };
 }
